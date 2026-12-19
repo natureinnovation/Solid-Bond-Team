@@ -1633,7 +1633,17 @@
 
         .acc-body {
             padding: 4px 16px 16px;
-            animation: fadeIn 0.35s ease;
+            animation: accFade 0.3s ease;
+        }
+
+        /* ค่อย ๆ ปรากฏ โดยไม่ขยับขึ้นลง */
+        @keyframes accFade {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+
+        .acc {
+            overflow-anchor: none;
         }
 
         .acc-body .stats {
@@ -1722,6 +1732,658 @@
 
         html.light .acc-sep {
             color: #e65100;
+        }
+
+        /* =========================================================
+           การ์ดแบบมีลูกเล่น
+           ========================================================= */
+
+        /* --- กล่องใหญ่: เอฟเฟกต์ท้องฟ้า --- */
+        .hero.sky {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero.sky > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero.sky > .sky-fx {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .float {
+            display: inline-block;
+            animation: floaty 4s ease-in-out infinite;
+        }
+
+        @keyframes floaty {
+            0%, 100% { transform: translateY(0); }
+            50%      { transform: translateY(-8px); }
+        }
+
+        /* แดดจ้า: แสงเรืองเป็นจังหวะ */
+        .sky-clear .sky-fx {
+            background: radial-gradient(circle at 12% 50%, rgba(255, 213, 79, 0.45), transparent 45%);
+            animation: glow 4s ease-in-out infinite;
+        }
+
+        .sky-clear.night .sky-fx {
+            background:
+                radial-gradient(1.5px 1.5px at 30% 30%, #fff, transparent),
+                radial-gradient(1.5px 1.5px at 55% 70%, #fff, transparent),
+                radial-gradient(1px 1px at 75% 25%, #fff, transparent),
+                radial-gradient(1px 1px at 88% 60%, #fff, transparent),
+                radial-gradient(1.5px 1.5px at 65% 45%, #fff, transparent),
+                radial-gradient(circle at 12% 50%, rgba(179, 157, 219, 0.35), transparent 45%);
+            animation: twinkle 3s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { opacity: 0.6; }
+            50%      { opacity: 1; }
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.5; }
+            50%      { opacity: 1; }
+        }
+
+        /* เมฆ / หมอก: ก้อนเมฆจาง ๆ ลอยผ่าน */
+        .sky-cloud .sky-fx,
+        .sky-fog .sky-fx {
+            background:
+                radial-gradient(ellipse 120px 40px at 20% 30%, rgba(255, 255, 255, 0.12), transparent 70%),
+                radial-gradient(ellipse 160px 50px at 70% 70%, rgba(255, 255, 255, 0.1), transparent 70%);
+            background-size: 200% 100%;
+            animation: drift 18s linear infinite;
+        }
+
+        .sky-fog .sky-fx {
+            background-color: rgba(255, 255, 255, 0.06);
+        }
+
+        @keyframes drift {
+            from { background-position: 0 0; }
+            to   { background-position: -200% 0; }
+        }
+
+        /* ฝน / พายุ: เส้นฝนตกเฉียง */
+        .sky-rain .sky-fx,
+        .sky-storm .sky-fx {
+            background-image: repeating-linear-gradient(105deg,
+                transparent 0 14px, rgba(144, 202, 249, 0.28) 14px 15px);
+            background-size: 100% 200%;
+            animation: rainfall 0.7s linear infinite;
+        }
+
+        @keyframes rainfall {
+            from { background-position: 0 0; }
+            to   { background-position: -40px 100%; }
+        }
+
+        /* พายุ: ฟ้าแลบ */
+        .sky-storm::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.5);
+            opacity: 0;
+            pointer-events: none;
+            animation: flash 6s infinite;
+        }
+
+        @keyframes flash {
+            0%, 88%, 92%, 100% { opacity: 0; }
+            89%, 91%           { opacity: 0.6; }
+        }
+
+        /* ฝุ่น PM2.5 ลอยฟุ้ง */
+        .dust span {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: rgba(255, 224, 178, 0.55);
+            filter: blur(0.5px);
+            animation: dustFloat 6s ease-in-out infinite;
+        }
+
+        @keyframes dustFloat {
+            0%, 100% { transform: translate(0, 0); opacity: 0.3; }
+            50%      { transform: translate(14px, -12px); opacity: 0.9; }
+        }
+
+        /* --- ตารางการ์ด --- */
+        .gauges {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+            gap: 14px;
+        }
+
+        .g-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(200, 230, 201, 0.1);
+            border-radius: 20px;
+            padding: 16px 14px;
+            transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+        }
+
+        .g-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(139, 195, 74, 0.45);
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        .g-label {
+            align-self: flex-start;
+            font-size: 0.9rem;
+            color: #a5d6a7;
+        }
+
+        .g-visual {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 130px;
+            margin: 8px 0 6px;
+        }
+
+        .g-value {
+            font-size: 1.6rem;
+            font-weight: 500;
+            line-height: 1.2;
+        }
+
+        .g-value small {
+            font-size: 0.85rem;
+            font-weight: 300;
+        }
+
+        .g-sub {
+            font-size: 0.85rem;
+            font-weight: 300;
+            color: #c8e6c9;
+            margin-top: 6px;
+            line-height: 1.5;
+        }
+
+        .g-bar {
+            width: 100%;
+            height: 6px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            margin-top: 6px;
+        }
+
+        .g-bar i {
+            display: block;
+            height: 100%;
+            border-radius: 6px;
+            background: linear-gradient(to right, #81d4fa, #1e88e5);
+            animation: growW 1.2s ease-out;
+        }
+
+        @keyframes growW {
+            from { width: 0; }
+        }
+
+        /* --- 💧 แทงค์น้ำ --- */
+        .tank {
+            position: relative;
+            width: 92px;
+            height: 124px;
+            border: 3px solid rgba(200, 230, 201, 0.45);
+            border-top-width: 2px;
+            border-radius: 12px 12px 22px 22px;
+            background: rgba(255, 255, 255, 0.04);
+            overflow: hidden;
+            box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.35);
+        }
+
+        /* แสงสะท้อนบนกระจก */
+        .tank::after {
+            content: "";
+            position: absolute;
+            top: 8px;
+            bottom: 12px;
+            left: 9px;
+            width: 7px;
+            border-radius: 6px;
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.05));
+            z-index: 3;
+        }
+
+        .tank-marks {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .tank-marks i {
+            position: absolute;
+            right: 0;
+            width: 12px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.35);
+        }
+
+        .tank-marks i:nth-child(1) { top: 25%; }
+        .tank-marks i:nth-child(2) { top: 50%; width: 18px; }
+        .tank-marks i:nth-child(3) { top: 75%; }
+
+        .water {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to bottom, #4fc3f7, #1565c0);
+            animation: fillUp 1.6s cubic-bezier(0.3, 0.9, 0.4, 1);
+        }
+
+        @keyframes fillUp {
+            from { height: 0; }
+        }
+
+        .wave {
+            position: absolute;
+            bottom: calc(100% - 1px);
+            left: 0;
+            width: 200%;
+            height: 10px;
+            animation: waveMove 2.6s linear infinite;
+        }
+
+        .wave path {
+            fill: #4fc3f7;
+        }
+
+        .wave.w2 {
+            height: 12px;
+            opacity: 0.5;
+            animation-duration: 4s;
+            animation-direction: reverse;
+        }
+
+        @keyframes waveMove {
+            from { transform: translateX(0); }
+            to   { transform: translateX(-50%); }
+        }
+
+        .bubbles {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+        }
+
+        .bubble {
+            position: absolute;
+            bottom: -8px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            background: rgba(255, 255, 255, 0.2);
+            animation: bubbleUp 3s ease-in infinite;
+        }
+
+        @keyframes bubbleUp {
+            0%   { bottom: -8px; opacity: 0; transform: translateX(0); }
+            20%  { opacity: 1; }
+            50%  { transform: translateX(4px); }
+            100% { bottom: 100%; opacity: 0; transform: translateX(-3px); }
+        }
+
+        .tank-value {
+            position: absolute;
+            inset: 0;
+            z-index: 4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.55rem;
+            font-weight: 600;
+            color: #ffffff;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+        }
+
+        .tank-value small {
+            font-size: 0.85rem;
+        }
+
+        /* --- 🌧️ เมฆฝน --- */
+        .rain-scene {
+            position: relative;
+            width: 120px;
+            height: 120px;
+        }
+
+        .rain-cloud {
+            position: absolute;
+            top: 4px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 3.4rem;
+            z-index: 1;
+            animation: cloudBob 3s ease-in-out infinite;
+        }
+
+        @keyframes cloudBob {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50%      { transform: translateX(-55%) translateY(-3px); }
+        }
+
+        .drops i {
+            position: absolute;
+            top: 56px;
+            width: 3px;
+            height: 12px;
+            border-radius: 3px;
+            background: linear-gradient(to bottom, transparent, #64b5f6);
+            animation: dropFall 1s linear infinite;
+        }
+
+        @keyframes dropFall {
+            0%   { transform: translateY(0); opacity: 0; }
+            15%  { opacity: 1; }
+            100% { transform: translateY(54px); opacity: 0; }
+        }
+
+        /* --- 🍃 กังหันลม --- */
+        .turbine {
+            height: 124px;
+            width: auto;
+            overflow: visible;
+        }
+
+        .turbine .tower {
+            fill: rgba(200, 230, 201, 0.55);
+        }
+
+        .turbine .blades {
+            fill: #e8f5e9;
+            transform-box: view-box;
+            transform-origin: 40px 34px;
+            animation: spin linear infinite;
+        }
+
+        .turbine .hub {
+            fill: #8bc34a;
+        }
+
+        .compass {
+            position: absolute;
+            right: 4px;
+            bottom: 4px;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: 1px solid rgba(200, 230, 201, 0.35);
+            background: rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .compass .c-n {
+            position: absolute;
+            top: 1px;
+            font-size: 0.55rem;
+            color: #a5d6a7;
+        }
+
+        .compass i {
+            display: inline-block;
+            font-style: normal;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #ffca28;
+            transform: rotate(var(--deg));
+            animation: compassIn 1.4s cubic-bezier(0.3, 1.5, 0.5, 1);
+        }
+
+        @keyframes compassIn {
+            from { transform: rotate(0deg); }
+        }
+
+        /* --- 🔆 เกจ UV --- */
+        .uv-gauge {
+            width: 150px;
+            max-width: 100%;
+            height: auto;
+        }
+
+        .uv-track,
+        .uv-arc {
+            fill: none;
+            stroke-width: 11;
+            stroke-linecap: round;
+        }
+
+        .uv-track {
+            stroke: rgba(255, 255, 255, 0.08);
+        }
+
+        .uv-gauge .needle {
+            stroke: #ffffff;
+            stroke-width: 3;
+            stroke-linecap: round;
+            transform-box: view-box;
+            transform-origin: 60px 62px;
+            transform: rotate(var(--deg));
+            animation: needleIn 1.6s cubic-bezier(0.3, 1.4, 0.5, 1);
+        }
+
+        @keyframes needleIn {
+            from { transform: rotate(-90deg); }
+        }
+
+        .uv-gauge .hub {
+            fill: #ffffff;
+        }
+
+        /* --- 😷 แถบระดับฝุ่น --- */
+        .pm-scale {
+            position: relative;
+            padding: 34px 4px 0;
+            margin-bottom: 18px;
+        }
+
+        .pm-bar {
+            display: flex;
+            height: 12px;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .pm-bar i {
+            flex: 1;
+        }
+
+        .pm-pointer {
+            position: absolute;
+            top: 0;
+            transform: translateX(-50%);
+            animation: slideIn 1.6s cubic-bezier(0.3, 1.2, 0.5, 1);
+        }
+
+        .pm-pointer span {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #1b1b1b;
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 2px 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+        }
+
+        .pm-pointer::after {
+            content: "";
+            display: block;
+            width: 0;
+            margin: 0 auto;
+            border: 6px solid transparent;
+            border-top-color: #ffffff;
+        }
+
+        @keyframes slideIn {
+            from { left: 0; }
+        }
+
+        .pm-labels {
+            display: flex;
+            margin-top: 6px;
+        }
+
+        .pm-labels span {
+            flex: 1;
+            text-align: center;
+            font-size: 0.75rem;
+            font-weight: 300;
+            color: #a5d6a7;
+        }
+
+        /* มือถือ: การ์ด 2 คอลัมน์ */
+        @media (max-width: 600px) {
+            .gauges {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            .g-card {
+                padding: 12px 10px;
+            }
+
+            .g-visual {
+                height: 110px;
+            }
+
+            .tank {
+                width: 78px;
+                height: 104px;
+            }
+
+            .turbine {
+                height: 104px;
+            }
+
+            .rain-scene {
+                transform: scale(0.88);
+            }
+
+            .compass {
+                right: 0;
+                bottom: 0;
+                width: 36px;
+                height: 36px;
+            }
+
+            .g-value {
+                font-size: 1.35rem;
+            }
+
+            .pm-labels span {
+                font-size: 0.65rem;
+            }
+        }
+
+        /* โหมดสว่าง */
+        html.light .g-card {
+            background: rgba(255, 255, 255, 0.85);
+            border-color: rgba(46, 125, 50, 0.12);
+        }
+
+        html.light .g-card:hover {
+            box-shadow: 0 14px 30px rgba(27, 58, 36, 0.15);
+        }
+
+        html.light .g-label,
+        html.light .g-sub,
+        html.light .pm-labels span,
+        html.light .compass .c-n {
+            color: #4e6e52;
+        }
+
+        html.light .g-bar,
+        html.light .uv-track {
+            background: rgba(0, 0, 0, 0.08);
+            stroke: rgba(0, 0, 0, 0.08);
+        }
+
+        html.light .tank {
+            border-color: rgba(46, 125, 50, 0.4);
+            background: rgba(255, 255, 255, 0.6);
+            box-shadow: inset 0 0 14px rgba(27, 58, 36, 0.12);
+        }
+
+        html.light .tank-marks i {
+            background: rgba(27, 58, 36, 0.3);
+        }
+
+        html.light .turbine .tower {
+            fill: rgba(46, 93, 52, 0.45);
+        }
+
+        html.light .turbine .blades {
+            fill: #ffffff;
+            stroke: rgba(46, 93, 52, 0.4);
+            stroke-width: 1;
+        }
+
+        html.light .compass {
+            background: rgba(255, 255, 255, 0.8);
+            border-color: rgba(46, 125, 50, 0.3);
+        }
+
+        html.light .compass i {
+            color: #ef6c00;
+        }
+
+        html.light .uv-gauge .needle {
+            stroke: #1b3a24;
+        }
+
+        html.light .uv-gauge .hub {
+            fill: #1b3a24;
+        }
+
+        html.light .sky-rain .sky-fx,
+        html.light .sky-storm .sky-fx {
+            background-image: repeating-linear-gradient(105deg,
+                transparent 0 14px, rgba(30, 136, 229, 0.25) 14px 15px);
+        }
+
+        html.light .sky-cloud .sky-fx,
+        html.light .sky-fog .sky-fx {
+            background-image:
+                radial-gradient(ellipse 120px 40px at 20% 30%, rgba(255, 255, 255, 0.7), transparent 70%),
+                radial-gradient(ellipse 160px 50px at 70% 70%, rgba(255, 255, 255, 0.6), transparent 70%);
+        }
+
+        html.light .dust span {
+            background: rgba(141, 110, 99, 0.5);
+        }
+
+        /* ผู้ใช้ที่ตั้งค่าลดการเคลื่อนไหว */
+        @media (prefers-reduced-motion: reduce) {
+            .float, .sky-fx, .sky-storm::after, .dust span, .wave, .bubble,
+            .rain-cloud, .drops i, .turbine .blades, .water, .g-bar i,
+            .uv-gauge .needle, .compass i, .pm-pointer {
+                animation: none !important;
+            }
         }
 
         /* เว้นที่ด้านบนบนมือถือ ไม่ให้สวิตช์โหมดทับปุ่มย้อนกลับ */
@@ -2081,7 +2743,7 @@
             level: "province",   // province | district | tambon
             locPromise: null,
             menu: null,
-            gps: null,           // { lat, lon, accuracy, tambonId } เมื่อมาจากโหมด GPS
+            gps: null,           // { lat, lon, accuracy, how, key } เมื่อมาจากโหมด GPS
             openDay: 0           // วันที่เปิดอยู่ใน Accordion พยากรณ์
         };
 
@@ -2309,8 +2971,7 @@
 
         async function resolveLocation() {
             // มาจากโหมด GPS: ใช้พิกัดจริงของผู้ใช้
-            if (state.level === "tambon" && state.gps && state.tambon &&
-                state.gps.tambonId === String(state.tambon.id)) {
+            if (state.gps && state.gps.key && state.gps.key === placeKey()) {
                 return { lat: state.gps.lat, lon: state.gps.lon, approx: false, gps: true };
             }
 
@@ -2344,14 +3005,34 @@
         // =========================================================
         // 8.5) โหมด GPS: หาตำบลที่ใกล้ตำแหน่งผู้ใช้ที่สุด
         // =========================================================
+        // ขอตำแหน่งแบบติดตามสั้น ๆ: มือถือมักได้ตำแหน่งหยาบก่อน แล้วค่อยแม่นขึ้น
+        // จึงรอสูงสุดราว 8 วินาที หรือจนแม่นภายใน 50 เมตร แล้วใช้ค่าที่แม่นที่สุด
         function getPosition() {
             return new Promise((resolve, reject) => {
                 if (!navigator.geolocation) return reject({ code: "unsupported" });
-                navigator.geolocation.getCurrentPosition(resolve, reject, {
-                    enableHighAccuracy: true,
-                    timeout: 15000,
-                    maximumAge: 60000
-                });
+                let best = null;
+                let done = false;
+                let settleTimer = null;
+                let watchId = null;
+
+                const finish = err => {
+                    if (done) return;
+                    done = true;
+                    if (watchId != null) navigator.geolocation.clearWatch(watchId);
+                    clearTimeout(settleTimer);
+                    clearTimeout(hardTimer);
+                    best ? resolve(best) : reject(err || { code: 3 });
+                };
+
+                const hardTimer = setTimeout(() => finish(), 25000);
+
+                watchId = navigator.geolocation.watchPosition(pos => {
+                    if (!best || pos.coords.accuracy < best.coords.accuracy) best = pos;
+                    if (pos.coords.accuracy <= 50) return finish();
+                    if (!settleTimer) settleTimer = setTimeout(() => finish(), 8000);
+                }, err => {
+                    if (err.code === 1 || !best) finish(err);
+                }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
             });
         }
 
@@ -2359,7 +3040,7 @@
             const code = err && err.code;
             if (code === "geo") return "โหลดรายชื่อพื้นที่ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่";
             if (code === "outside") return "ตำแหน่งของคุณอยู่นอกประเทศไทย เลือกพื้นที่เองจากรายการหรือแผนที่ได้เลย";
-            if (code === "notfound") return "ไม่พบตำบลที่ตรงกับตำแหน่งนี้ ลองเลือกพื้นที่เองจากรายการหรือแผนที่";
+            if (code === "notfound") return "ไม่พบพื้นที่ที่ตรงกับตำแหน่งนี้ ลองเลือกพื้นที่เองจากรายการหรือแผนที่";
             if (!window.isSecureContext) return "การหาตำแหน่งใช้ได้เฉพาะเว็บที่เปิดผ่าน https เท่านั้น";
             if (code === "unsupported") return "เบราว์เซอร์นี้ไม่รองรับการหาตำแหน่ง";
             if (code === 1) return "เว็บยังไม่ได้รับอนุญาตให้ใช้ตำแหน่ง เปิดสิทธิ์ตำแหน่งในการตั้งค่าเบราว์เซอร์แล้วลองใหม่ หรือเลือกพื้นที่เองก็ได้";
@@ -2368,11 +3049,12 @@
             return "หาตำแหน่งไม่สำเร็จ ลองใหม่อีกครั้ง";
         }
 
-        function nearestTambon(lat, lon) {
+        // ตำบลที่จุดกลางใกล้ที่สุด (ใช้เป็นทางสำรอง)
+        function nearestIn(tambons, lat, lon) {
             const k = Math.cos(lat * Math.PI / 180);
             let best = null;
             let bestD = Infinity;
-            geo.tambons.forEach(t => {
+            tambons.forEach(t => {
                 const c = coordOf(t);
                 if (!c) return;
                 const dx = (c.lon - lon) * k;
@@ -2384,6 +3066,111 @@
                 }
             });
             return best ? { tambon: best, km: Math.sqrt(bestD) * 111.32 } : null;
+        }
+
+        // ถามชื่อพื้นที่จากเส้นเขตการปกครองจริงของ OpenStreetMap
+        async function reverseLookup(lat, lon) {
+            const url = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1" +
+                "&accept-language=th&lat=" + lat.toFixed(6) + "&lon=" + lon.toFixed(6);
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 8000);
+            try {
+                const res = await fetch(url, { signal: ctrl.signal });
+                if (!res.ok) throw new Error("HTTP " + res.status);
+                const data = await res.json();
+                return data && data.address ? data.address : null;
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        // ตัดคำนำหน้าและช่องว่างออก เช่น "อำเภอเมืองเชียงใหม่" → "เมืองเชียงใหม่"
+        function cleanName(s) {
+            return String(s || "").replace(/\s+/g, "")
+                .replace(/^(จังหวัด|กิ่งอำเภอ|อำเภอ|เขต|ตำบล|แขวง|อ\.|ต\.|จ\.)/, "");
+        }
+
+        // หาชื่อที่ตรงกันแบบตรงตัวก่อน ถ้าไม่มีค่อยหาชื่อที่อยู่ข้างใน (ชื่อยาวสุดชนะ)
+        function matchByName(list, values, allowContains) {
+            const vals = values.filter(Boolean).map(cleanName).filter(Boolean);
+            if (!vals.length) return null;
+            const exact = list.find(x => vals.includes(thName(x)));
+            if (exact || !allowContains) return exact || null;
+            const hits = list.filter(x => thName(x).length >= 3 && vals.some(v => v.includes(thName(x))));
+            hits.sort((a, b) => thName(b).length - thName(a).length);
+            return hits[0] || null;
+        }
+
+        function findDistrict(id) {
+            return geo.districts.find(d => String(d.id) === String(id)) || null;
+        }
+
+        function findProvince(id) {
+            return geo.provinces.find(p => String(p.id) === String(id)) || null;
+        }
+
+        // แปลงพิกัด → จังหวัด / อำเภอ / ตำบล
+        function matchPlace(addr, lat, lon) {
+            const result = { province: null, district: null, tambon: null, how: "nearest" };
+
+            if (addr) {
+                // จังหวัด: ใช้รหัส ISO (เช่น TH-50) ซึ่งตรงกับเลข 2 หลักแรกของรหัสอำเภอ
+                const iso = addr["ISO3166-2-lvl4"] || addr["ISO3166-2-lvl3"] || "";
+                const code = (/^TH-(\d{2})$/.exec(iso) || [])[1];
+                if (code) {
+                    const d = geo.districts.find(x => String(x.id).slice(0, 2) === code);
+                    if (d) result.province = findProvince(d.province_id);
+                }
+                if (!result.province) {
+                    result.province = matchByName(geo.provinces, [addr.state, addr.province, addr.city], false);
+                }
+            }
+
+            if (result.province) {
+                const districts = districtsOf(result.province.id);
+                result.district = matchByName(districts,
+                    [addr.county, addr.city_district, addr.district, addr.municipality, addr.city, addr.town], true);
+
+                if (result.district) {
+                    const tambons = tambonsOf(result.district.id);
+                    const main = [addr.suburb, addr.quarter, addr.subdistrict, addr.town, addr.municipality];
+                    const extra = [addr.village, addr.hamlet, addr.neighbourhood, addr.residential];
+                    result.tambon = matchByName(tambons, main, false) ||
+                        matchByName(tambons, extra, false) ||
+                        matchByName(tambons, main, true);
+                    if (result.tambon) {
+                        result.how = "boundary";
+                    } else {
+                        const near = nearestIn(tambons, lat, lon);
+                        if (near) result.tambon = near.tambon;
+                        result.how = "district";
+                    }
+                } else {
+                    const ids = new Set(districts.map(d => String(d.id)));
+                    const near = nearestIn(geo.tambons.filter(t => ids.has(String(t.district_id))), lat, lon);
+                    if (near) {
+                        result.tambon = near.tambon;
+                        result.district = findDistrict(near.tambon.district_id);
+                    }
+                }
+                return result;
+            }
+
+            // ไม่ได้ข้อมูลจาก OpenStreetMap: ใช้ตำบลที่จุดกลางใกล้ที่สุดทั้งประเทศ
+            const near = nearestIn(geo.tambons, lat, lon);
+            if (!near || near.km > 25) return null;
+            result.tambon = near.tambon;
+            result.district = findDistrict(near.tambon.district_id);
+            result.province = result.district && findProvince(result.district.province_id);
+            return result;
+        }
+
+        // รหัสของพื้นที่ที่กำลังแสดง ใช้เช็คว่ายังเป็นพื้นที่จาก GPS อยู่หรือไม่
+        function placeKey() {
+            if (state.level === "tambon" && state.tambon) return "t" + state.tambon.id;
+            if (state.level === "district" && state.district) return "d" + state.district.id;
+            if (state.level === "province" && state.provinceRec) return "p" + state.provinceRec.id;
+            return "";
         }
 
         let gpsRun = 0;
@@ -2403,7 +3190,7 @@
                 showList({ ...base, error: gpsErrorText(err), retry: useGPS });
             };
 
-            showList({ ...base, subtitle: "ถ้าเบราว์เซอร์ถาม ให้กดอนุญาตการใช้ตำแหน่ง", loading: "กำลังหาตำแหน่งของคุณ..." });
+            showList({ ...base, subtitle: "ถ้าเบราว์เซอร์ถาม ให้กดอนุญาตการใช้ตำแหน่ง", loading: "กำลังหาตำแหน่งของคุณ (รอสักครู่ให้ GPS แม่นขึ้น)..." });
 
             let pos;
             try {
@@ -2418,22 +3205,36 @@
 
             const lat = pos.coords.latitude;
             const lon = pos.coords.longitude;
-            const found = nearestTambon(lat, lon);
-            if (!found || found.km > 25) return fail({ code: "outside" });
 
-            const tambon = found.tambon;
-            const district = geo.districts.find(d => String(d.id) === String(tambon.district_id));
-            const province = district && geo.provinces.find(p => String(p.id) === String(district.province_id));
-            const region = province && regionOf(thName(province));
+            showList({ ...base, subtitle: "พิกัด " + lat.toFixed(5) + ", " + lon.toFixed(5), loading: "กำลังระบุจังหวัด อำเภอ และตำบล..." });
+
+            let addr = null;
+            try {
+                addr = await reverseLookup(lat, lon);
+            } catch (err) {
+                addr = null; // ใช้วิธีสำรอง
+            }
+            if (run !== gpsRun) return;
+
+            if (addr && addr.country_code && addr.country_code !== "th") return fail({ code: "outside" });
+
+            const found = matchPlace(addr, lat, lon);
+            if (!found || !found.province) return fail({ code: addr ? "notfound" : "outside" });
+
+            const region = regionOf(thName(found.province));
             if (!region) return fail({ code: "notfound" });
 
             state.region = region;
-            state.province = thName(province);
-            state.provinceRec = province;
-            state.district = district;
-            state.tambon = tambon;
-            state.gps = { lat, lon, accuracy: pos.coords.accuracy, tambonId: String(tambon.id) };
-            openDashboard("tambon");
+            state.province = thName(found.province);
+            state.provinceRec = found.province;
+            state.district = found.district;
+            state.tambon = found.tambon;
+
+            const level = found.tambon ? "tambon" : found.district ? "district" : "province";
+            state.level = level;
+            state.gps = { lat, lon, accuracy: pos.coords.accuracy, how: found.how, key: "" };
+            state.gps.key = placeKey();
+            openDashboard(level);
         }
 
         // =========================================================
@@ -2474,7 +3275,8 @@
         function getWeather(loc) {
             const url = "https://api.open-meteo.com/v1/forecast" +
                 "?latitude=" + loc.lat.toFixed(4) + "&longitude=" + loc.lon.toFixed(4) +
-                "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m" +
+                "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m," +
+                "wind_direction_10m,is_day" +
                 "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max," +
                 "precipitation_sum,wind_speed_10m_max,sunrise,sunset" +
                 "&timezone=Asia%2FBangkok&forecast_days=14";
@@ -2488,11 +3290,11 @@
             return cached(url, () => fetchJSON(url));
         }
 
-        // รหัสสภาพอากาศ → ไอคอนและคำอธิบาย
-        function weatherText(code) {
-            if (code === 0) return ["☀️", "ท้องฟ้าแจ่มใส"];
-            if (code === 1) return ["🌤️", "มีเมฆเล็กน้อย"];
-            if (code === 2) return ["⛅", "มีเมฆบางส่วน"];
+        // รหัสสภาพอากาศ → ไอคอนและคำอธิบาย (isDay = false จะใช้ไอคอนกลางคืน)
+        function weatherText(code, isDay = true) {
+            if (code === 0) return [isDay ? "☀️" : "🌙", "ท้องฟ้าแจ่มใส"];
+            if (code === 1) return [isDay ? "🌤️" : "🌙", "มีเมฆเล็กน้อย"];
+            if (code === 2) return [isDay ? "⛅" : "☁️", "มีเมฆบางส่วน"];
             if (code === 3) return ["☁️", "เมฆมาก"];
             if (code === 45 || code === 48) return ["🌫️", "มีหมอก"];
             if (code >= 51 && code <= 57) return ["🌦️", "ฝนปรอย"];
@@ -2600,8 +3402,16 @@
 
         function approxNote(loc) {
             if (loc.gps) {
-                return "<br>📍 ใช้พิกัดจาก GPS ของคุณ ส่วนชื่อตำบลมาจากตำบลที่จุดศูนย์กลางอยู่ใกล้คุณที่สุด " +
-                    "ถ้าอยู่ใกล้รอยต่อของตำบลอาจคลาดเคลื่อนได้";
+                const g = state.gps;
+                let text = "<br>📍 ใช้พิกัดจาก GPS ของคุณ · ";
+                text += g.how === "boundary"
+                    ? 'ระบุพื้นที่จากเขตการปกครองใน <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+                    : "ชื่อตำบลเป็นค่าประมาณจากตำบลที่ใกล้ที่สุด ถ้าไม่ตรงกด \"ย้อนกลับ\" เพื่อเลือกเองได้";
+                if (g.accuracy > 1000) {
+                    text += "<br>⚠️ ตำแหน่งจากเครื่องคลาดเคลื่อนได้ประมาณ ±" + (g.accuracy / 1000).toFixed(1) +
+                        " กม. (คอมพิวเตอร์ส่วนใหญ่ไม่มี GPS จึงใช้ตำแหน่งจาก Wi-Fi หรืออินเทอร์เน็ตแทน ลองใช้มือถือจะแม่นกว่า)";
+                }
+                return text;
             }
             return loc.approx ? "<br>* ไม่มีพิกัดของพื้นที่นี้โดยตรง จึงใช้พิกัดของพื้นที่ใกล้เคียงแทน" : "";
         }
@@ -2618,6 +3428,208 @@
         // =========================================================
         // 10) เมนูในหน้าต่างข้อมูล (เพิ่มเมนูใหม่ได้ที่นี่)
         // =========================================================
+        // =========================================================
+        // 9.5) การ์ดแบบมีลูกเล่น (แทงค์น้ำ เมฆฝน กังหันลม เกจ UV)
+        // =========================================================
+        const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
+
+        // ตัวเลขที่วิ่งขึ้นจาก 0 ตอนเปิดเมนู
+        function countNum(value, dec = 0) {
+            const v = Number(value);
+            if (!isFinite(v)) return "-";
+            return `<span class="count-up" data-to="${v}" data-dec="${dec}">${v.toFixed(dec)}</span>`;
+        }
+
+        function countUp(root) {
+            if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+            root.querySelectorAll(".count-up").forEach(el => {
+                const to = parseFloat(el.dataset.to);
+                const dec = Number(el.dataset.dec || 0);
+                if (!isFinite(to)) return;
+                const start = performance.now();
+                const step = now => {
+                    const k = Math.min((now - start) / 1100, 1);
+                    el.textContent = (to * (1 - Math.pow(1 - k, 3))).toFixed(dec);
+                    if (k < 1) requestAnimationFrame(step);
+                };
+                el.textContent = (0).toFixed(dec);
+                requestAnimationFrame(step);
+            });
+        }
+
+        // ประเภทท้องฟ้า ใช้เลือกเอฟเฟกต์พื้นหลังของกล่องใหญ่
+        function skyType(code) {
+            if (code >= 95) return "storm";
+            if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return "rain";
+            if (code === 45 || code === 48) return "fog";
+            if (code >= 2) return "cloud";
+            return "clear";
+        }
+
+        function humidityText(h) {
+            if (h < 40) return "อากาศแห้ง ควรดื่มน้ำบ่อย ๆ";
+            if (h <= 60) return "กำลังสบาย";
+            if (h <= 75) return "ค่อนข้างชื้น";
+            return "ชื้นมาก อากาศอบอ้าว";
+        }
+
+        function rainChanceText(p) {
+            if (p == null) return "ไม่มีข้อมูล";
+            if (p < 20) return "ไม่น่าจะมีฝน";
+            if (p < 50) return "อาจมีฝนบางช่วง";
+            if (p < 80) return "มีโอกาสฝนตกสูง";
+            return "พกร่มด้วยนะ ☂️";
+        }
+
+        function windText(k) {
+            if (k < 6) return "ลมสงบ";
+            if (k < 20) return "ลมเบา";
+            if (k < 39) return "ลมปานกลาง";
+            if (k < 62) return "ลมแรง";
+            return "ลมแรงมาก ระวังสิ่งของปลิว";
+        }
+
+        const COMPASS_TH = ["เหนือ", "ตะวันออกเฉียงเหนือ", "ตะวันออก", "ตะวันออกเฉียงใต้",
+                            "ใต้", "ตะวันตกเฉียงใต้", "ตะวันตก", "ตะวันตกเฉียงเหนือ"];
+
+        function uvInfo(uv) {
+            if (uv < 3) return { text: "ต่ำ", color: "#66bb6a" };
+            if (uv < 6) return { text: "ปานกลาง", color: "#ffee58" };
+            if (uv < 8) return { text: "สูง ควรทาครีมกันแดด", color: "#ffa726" };
+            if (uv < 11) return { text: "สูงมาก เลี่ยงแดดช่วงเที่ยง", color: "#ef5350" };
+            return { text: "อันตราย งดออกแดด", color: "#ab47bc" };
+        }
+
+        // 💧 แทงค์น้ำ: ระดับน้ำ = ความชื้น มีคลื่นและฟองอากาศ
+        function tankCard(h) {
+            const level = clamp(h, 4, 100);
+            const bubbles = [12, 30, 48, 66, 84].map((x, i) =>
+                `<span class="bubble" style="left:${x}%;animation-delay:${(i * 0.7).toFixed(1)}s;animation-duration:${(2.6 + (i % 3) * 0.6).toFixed(1)}s"></span>`
+            ).join("");
+            const wave = cls => `<svg class="wave ${cls}" viewBox="0 0 200 20" preserveAspectRatio="none">
+                <path d="M0 10 Q25 0 50 10 T100 10 T150 10 T200 10 V20 H0 Z"/></svg>`;
+            return `
+                <div class="g-card">
+                    <div class="g-label">💧 ความชื้น</div>
+                    <div class="g-visual">
+                        <div class="tank">
+                            <div class="tank-marks"><i></i><i></i><i></i></div>
+                            <div class="water" style="height:${level}%">
+                                ${wave("w1")}${wave("w2")}
+                                <div class="bubbles">${bubbles}</div>
+                            </div>
+                            <div class="tank-value">${countNum(h)}<small>%</small></div>
+                        </div>
+                    </div>
+                    <div class="g-sub">${humidityText(h)}</div>
+                </div>`;
+        }
+
+        // 🌧️ เมฆฝน: จำนวนเม็ดฝนตามโอกาสฝนตก
+        function rainCard(p, nowMm) {
+            const n = p == null ? 0 : Math.round(clamp(p, 0, 100) / 12);
+            const drops = Array.from({ length: n }, (_, i) =>
+                `<i style="left:${(18 + (i * 64) / Math.max(n - 1, 1)).toFixed(0)}%;animation-delay:${((i * 0.37) % 1).toFixed(2)}s"></i>`
+            ).join("");
+            return `
+                <div class="g-card">
+                    <div class="g-label">🌧️ โอกาสฝนตกวันนี้</div>
+                    <div class="g-visual">
+                        <div class="rain-scene">
+                            <div class="rain-cloud">${n ? "🌧️" : "⛅"}</div>
+                            <div class="drops">${drops}</div>
+                        </div>
+                    </div>
+                    <div class="g-value">${countNum(p)}<small>%</small></div>
+                    <div class="g-bar"><i style="width:${clamp(p || 0, 0, 100)}%"></i></div>
+                    <div class="g-sub">${rainChanceText(p)} · ตอนนี้ ${orDash(nowMm, " มม.")}</div>
+                </div>`;
+        }
+
+        // 🍃 กังหันลม: หมุนเร็วตามความเร็วลม + เข็มทิศบอกทิศที่ลมพัดไป
+        function windCard(speed, dir) {
+            const dur = Math.max(0.35, 6 / (1 + speed / 4)).toFixed(2);
+            const hasDir = dir != null && isFinite(dir);
+            const from = hasDir ? COMPASS_TH[Math.round(dir / 45) % 8] : null;
+            const blade = r => `<path transform="rotate(${r} 40 34)" d="M40 34 Q45 20 40 3 Q35 20 40 34 Z"/>`;
+            return `
+                <div class="g-card">
+                    <div class="g-label">🍃 ลม</div>
+                    <div class="g-visual">
+                        <svg class="turbine" viewBox="0 0 80 100" aria-hidden="true">
+                            <path class="tower" d="M38 36 L42 36 L45 98 L35 98 Z"/>
+                            <g class="blades" style="animation-duration:${dur}s">${blade(0)}${blade(120)}${blade(240)}</g>
+                            <circle class="hub" cx="40" cy="34" r="4"/>
+                        </svg>
+                        ${hasDir ? `<div class="compass" title="ลมพัดมาจากทิศ${from}">
+                            <span class="c-n">N</span>
+                            <i style="--deg:${(dir + 180) % 360}deg">↑</i>
+                        </div>` : ""}
+                    </div>
+                    <div class="g-value">${countNum(Math.round(speed))}<small> กม./ชม.</small></div>
+                    <div class="g-sub">${windText(speed)}${from ? " · พัดมาจากทิศ" + from : ""}</div>
+                </div>`;
+        }
+
+        // 🔆 เกจ UV ครึ่งวงกลม
+        function uvCard(uv) {
+            if (uv == null || !isFinite(uv)) uv = 0;
+            const info = uvInfo(uv);
+            const deg = -90 + (clamp(uv, 0, 12) / 12) * 180;
+            return `
+                <div class="g-card">
+                    <div class="g-label">🔆 UV สูงสุดวันนี้</div>
+                    <div class="g-visual">
+                        <svg class="uv-gauge" viewBox="0 0 120 72" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="uvGrad" x1="0" x2="1">
+                                    <stop offset="0" stop-color="#66bb6a"/><stop offset=".3" stop-color="#ffee58"/>
+                                    <stop offset=".55" stop-color="#ffa726"/><stop offset=".8" stop-color="#ef5350"/>
+                                    <stop offset="1" stop-color="#ab47bc"/>
+                                </linearGradient>
+                            </defs>
+                            <path class="uv-track" d="M12 62 A48 48 0 0 1 108 62"/>
+                            <path class="uv-arc" d="M12 62 A48 48 0 0 1 108 62" stroke="url(#uvGrad)"/>
+                            <line class="needle" x1="60" y1="62" x2="60" y2="22" style="--deg:${deg.toFixed(1)}deg"/>
+                            <circle class="hub" cx="60" cy="62" r="5"/>
+                        </svg>
+                    </div>
+                    <div class="g-value">${countNum(uv, 1)}</div>
+                    <div class="g-sub"><span class="lv-dot" style="background:${info.color}"></span> ${info.text}</div>
+                </div>`;
+        }
+
+        // 😷 แถบระดับฝุ่น 5 ระดับ พร้อมตัวชี้
+        const PM_STEPS = [0, 15, 25, 37.5, 75, 150];
+
+        function pmIndex(pm) {
+            for (let i = 1; i < PM_STEPS.length - 1; i++) if (pm <= PM_STEPS[i]) return i - 1;
+            return 4;
+        }
+
+        function pmScaleHTML(pm) {
+            const i = pmIndex(pm);
+            const lo = PM_STEPS[i];
+            const hi = PM_STEPS[i + 1];
+            const pos = clamp((i + (Math.min(pm, hi) - lo) / (hi - lo)) * 20, 1, 99);
+            const colors = ["#4fc3f7", "#66bb6a", "#ffee58", "#ffa726", "#ef5350"];
+            const labels = ["ดีมาก", "ดี", "ปานกลาง", "เริ่มมีผล", "มีผลกระทบ"];
+            return `
+                <div class="pm-scale">
+                    <div class="pm-bar">${colors.map(c => `<i style="background:${c}"></i>`).join("")}</div>
+                    <div class="pm-pointer" style="left:${pos.toFixed(1)}%"><span>${Math.round(pm)}</span></div>
+                    <div class="pm-labels">${labels.map(l => `<span>${l}</span>`).join("")}</div>
+                </div>`;
+        }
+
+        function dustHTML(pm) {
+            const n = [4, 8, 14, 22, 32][pmIndex(pm)];
+            return '<div class="sky-fx dust">' + Array.from({ length: n }, (_, i) =>
+                `<span style="left:${(i * 37) % 100}%;top:${(i * 53) % 90}%;animation-delay:${((i * 0.61) % 4).toFixed(2)}s;` +
+                `animation-duration:${(5 + (i % 5)).toFixed(0)}s"></span>`
+            ).join("") + "</div>";
+        }
+
         const menus = [
             {
                 id: "weather", icon: "🌤️", label: "สภาพอากาศ", live: true,
@@ -2627,24 +3639,26 @@
                     const w = await getWeather(loc);
                     const c = w.current;
                     const d = w.daily;
-                    const [icon, text] = weatherText(c.weather_code);
+                    const isDay = c.is_day !== 0;
+                    const [icon, text] = weatherText(c.weather_code, isDay);
+                    const sky = skyType(c.weather_code);
 
                     return `
-                        <div class="hero">
-                            <div class="h-icon">${icon}</div>
+                        <div class="hero sky sky-${sky}${isDay ? "" : " night"}">
+                            <div class="sky-fx"></div>
+                            <div class="h-icon float">${icon}</div>
                             <div>
-                                <div class="h-temp">${Math.round(c.temperature_2m)}°C</div>
+                                <div class="h-temp">${countNum(Math.round(c.temperature_2m))}°C</div>
                                 <div class="h-text">${text}</div>
                                 <div class="h-sub">รู้สึกเหมือน ${Math.round(c.apparent_temperature)}°C · อัปเดต ${formatTime(c.time)}</div>
                             </div>
                         </div>
-                        ${statsHTML([
-                            ["💧", "ความชื้น", c.relative_humidity_2m + " %"],
-                            ["🌧️", "โอกาสฝนตกวันนี้", (d.precipitation_probability_max[0] ?? "-") + " %"],
-                            ["☔", "ปริมาณฝนตอนนี้", c.precipitation + " มม."],
-                            ["🍃", "ความเร็วลม", Math.round(c.wind_speed_10m) + " กม./ชม."],
-                            ["🔆", "ดัชนี UV สูงสุดวันนี้", d.uv_index_max[0] ?? "-"]
-                        ])}
+                        <div class="gauges">
+                            ${tankCard(c.relative_humidity_2m)}
+                            ${rainCard(d.precipitation_probability_max[0], c.precipitation)}
+                            ${windCard(c.wind_speed_10m, c.wind_direction_10m)}
+                            ${uvCard(d.uv_index_max[0])}
+                        </div>
                         <div class="section-title">พยากรณ์ 14 วัน <small style="font-weight:300;opacity:.75">· แตะวันเพื่อดูรายละเอียด</small></div>
                         ${forecastHTML(d)}
                         <p class="note">${liveNote(w)}${SOURCE_NOTE}${approxNote(loc)}</p>
@@ -2660,15 +3674,23 @@
                     const pm25 = a.current.pm2_5;
                     const lv = pmLevel(pm25);
 
+                    if (pm25 == null || !isFinite(pm25)) {
+                        return `<div class="risk-empty">ยังไม่มีข้อมูลค่าฝุ่นของพื้นที่นี้ในตอนนี้ ลองใหม่อีกครั้งภายหลัง</div>
+                            <p class="note">${SOURCE_NOTE}</p>`;
+                    }
+                    const face = ["😄", "🙂", "😐", "😷", "🤢"][pmIndex(pm25)];
+
                     return `
-                        <div class="hero">
-                            <div class="h-icon">😷</div>
+                        <div class="hero sky">
+                            ${dustHTML(pm25)}
+                            <div class="h-icon float">${face}</div>
                             <div>
                                 <div class="h-sub">PM2.5 (ไมโครกรัม/ลบ.ม.)</div>
-                                <div class="h-temp">${Math.round(pm25)}</div>
+                                <div class="h-temp">${countNum(Math.round(pm25))}</div>
                                 <span class="aqi-badge" style="background:${lv.color}">${lv.text}</span>
                             </div>
                         </div>
+                        ${pmScaleHTML(pm25)}
                         ${statsHTML([
                             ["🌫️", "PM10", Math.round(a.current.pm10) + " มคก./ลบ.ม."],
                             ["💡", "คำแนะนำ", lv.tip],
@@ -2721,8 +3743,13 @@
                     try {
                         const loc = await state.locPromise;
                         list.push(["🧭", loc.gps ? "พิกัดของคุณ (GPS)" : "พิกัด", loc.lat.toFixed(4) + ", " + loc.lon.toFixed(4)]);
-                        if (loc.gps && state.gps.accuracy) {
-                            list.push(["📡", "ความแม่นยำของ GPS", "± " + Math.round(state.gps.accuracy).toLocaleString("th-TH") + " เมตร"]);
+                        if (loc.gps) {
+                            if (state.gps.accuracy) {
+                                list.push(["📡", "ความแม่นยำของ GPS", "± " + Math.round(state.gps.accuracy).toLocaleString("th-TH") + " เมตร"]);
+                            }
+                            list.push(["🗺️", "วิธีระบุพื้นที่", state.gps.how === "boundary"
+                                ? "จากเขตการปกครองจริง (OpenStreetMap)"
+                                : "ประมาณจากตำบลที่ใกล้ที่สุด"]);
                         }
                     } catch (e) {
                         // ไม่มีพิกัดก็ไม่เป็นไร
@@ -3169,7 +4196,9 @@
 
             // ถ้าผู้ใช้กดเมนูอื่นไปแล้ว ไม่ต้องแสดงผลเก่า
             if (token !== menuToken) return;
-            document.getElementById("menuBody").innerHTML = html;
+            const body = document.getElementById("menuBody");
+            body.innerHTML = html;
+            countUp(body);
             state.renderedAt = Date.now();
         }
 
@@ -3718,6 +4747,26 @@
         // =========================================================
         document.getElementById("mapEntry").addEventListener("click", openMap);
         document.getElementById("gpsEntry").addEventListener("click", useGPS);
+
+        // Accordion: ตอนกดเปิดวันใหม่ วันเดิมจะหุบ ทำให้หน้าเลื่อน
+        // จึงจำตำแหน่งแถวที่กดไว้ แล้วเลื่อนหน้าจอกลับให้แถวนั้นอยู่ที่เดิม
+        document.addEventListener("click", e => {
+            const summary = e.target.closest(".acc-item > summary");
+            if (!summary) return;
+            const item = summary.parentElement;
+            const before = summary.getBoundingClientRect().top;
+
+            if (!item.open) {
+                item.parentElement.querySelectorAll(".acc-item[open]").forEach(o => {
+                    if (o !== item) o.open = false;
+                });
+            }
+
+            requestAnimationFrame(() => {
+                const diff = summary.getBoundingClientRect().top - before;
+                if (Math.abs(diff) > 1) window.scrollBy(0, diff);
+            });
+        }, true);
 
         // Accordion พยากรณ์: เปิดได้ทีละวัน และจำวันที่เปิดไว้ตอนอัปเดตอัตโนมัติ
         document.addEventListener("toggle", e => {
