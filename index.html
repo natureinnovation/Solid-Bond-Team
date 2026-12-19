@@ -1924,6 +1924,232 @@
             box-shadow: none;
         }
 
+        /* --- หน้าระหว่างหาตำแหน่ง GPS --- */
+        .gps-loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 28px;
+            padding: 10px 0 30px;
+            text-align: left;
+        }
+
+        .radar {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            flex-shrink: 0;
+        }
+
+        .radar::before {
+            content: "";
+            position: absolute;
+            inset: 30%;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(139, 195, 74, 0.45), transparent 70%);
+        }
+
+        .radar .ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 2px solid rgba(139, 195, 74, 0.8);
+            opacity: 0;
+            animation: ping 2.4s ease-out infinite;
+        }
+
+        .radar .ring:nth-child(2) { animation-delay: 0.8s; }
+        .radar .ring:nth-child(3) { animation-delay: 1.6s; }
+
+        @keyframes ping {
+            0%   { transform: scale(0.2); opacity: 0.9; }
+            100% { transform: scale(1); opacity: 0; }
+        }
+
+        .radar .radar-pin {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            font-size: 2.4rem;
+            transform: translate(-50%, -65%);
+            animation: pinBounce 1.2s ease-in-out infinite;
+        }
+
+        @keyframes pinBounce {
+            0%, 100% { transform: translate(-50%, -65%); }
+            50%      { transform: translate(-50%, -85%); }
+        }
+
+        .gps-steps {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .gps-steps li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 300;
+            color: rgba(200, 230, 201, 0.55);
+            transition: color 0.3s;
+        }
+
+        .gps-steps .st {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid rgba(200, 230, 201, 0.25);
+            font-size: 0.75rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .gps-steps li.done {
+            color: #c8e6c9;
+        }
+
+        .gps-steps li.done .st {
+            color: #ffffff;
+            background: #7cb342;
+            border-color: #7cb342;
+            animation: popIn 0.35s ease;
+        }
+
+        .gps-steps li.active {
+            color: #ffffff;
+            font-weight: 500;
+        }
+
+        .gps-steps li.active .st {
+            border-color: #8bc34a;
+            border-top-color: transparent;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.3); }
+        }
+
+        .gps-hint {
+            margin-top: 12px;
+            font-size: 0.85rem;
+            font-weight: 300;
+            color: #a5d6a7;
+        }
+
+        .sk-window {
+            text-align: left;
+            pointer-events: none;
+        }
+
+        .sk-window .window-body {
+            min-height: 0;
+        }
+
+        html.light .gps-steps li {
+            color: rgba(46, 93, 52, 0.5);
+        }
+
+        html.light .gps-steps li.done {
+            color: #33691e;
+        }
+
+        html.light .gps-steps li.active {
+            color: #1b3a24;
+        }
+
+        html.light .gps-steps .st {
+            border-color: rgba(46, 125, 50, 0.25);
+        }
+
+        html.light .gps-hint {
+            color: #4e6e52;
+        }
+
+        /* --- โครงร่างแผนที่ --- */
+        .map-sk {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            background: linear-gradient(90deg, #0d1f13 25%, #163021 37%, #0d1f13 63%);
+            background-size: 400% 100%;
+            animation: shimmer 1.6s ease-in-out infinite;
+        }
+
+        .map-sk-top {
+            position: absolute;
+            top: 14px;
+            left: 60px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .map-sk-shape {
+            position: absolute;
+            top: 12%;
+            bottom: 14%;
+            left: 50%;
+            aspect-ratio: 0.55;
+            transform: translateX(-50%);
+        }
+
+        .map-sk i {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            margin: -7px 0 0 -7px;
+            border-radius: 50%;
+            background: rgba(139, 195, 74, 0.55);
+            animation: dotPulse 1.6s ease-in-out infinite;
+        }
+
+        @keyframes dotPulse {
+            0%, 100% { transform: scale(0.6); opacity: 0.35; }
+            50%      { transform: scale(1.1); opacity: 0.9; }
+        }
+
+        .map-sk-label {
+            position: absolute;
+            left: 50%;
+            bottom: 24px;
+            transform: translateX(-50%);
+            font-size: 0.85rem;
+            color: #e8f5e9;
+            background: rgba(0, 0, 0, 0.55);
+            border: 1px solid rgba(200, 230, 201, 0.2);
+            border-radius: 50px;
+            padding: 6px 16px;
+            white-space: nowrap;
+        }
+
+        html.light .map-sk {
+            background: linear-gradient(90deg, #e3ebdf 25%, #f2f7ef 37%, #e3ebdf 63%);
+            background-size: 400% 100%;
+        }
+
+        html.light .map-sk i {
+            background: rgba(85, 139, 47, 0.5);
+        }
+
+        html.light .map-sk-label {
+            color: #1b3a24;
+            background: rgba(255, 255, 255, 0.85);
+            border-color: rgba(46, 125, 50, 0.25);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .radar .ring, .radar .radar-pin, .map-sk, .map-sk i {
+                animation: none !important;
+            }
+        }
+
         /* ข้อมูลจริงค่อย ๆ ขึ้นแทนโครงร่าง */
         .reveal {
             animation: accFade 0.45s ease;
@@ -2948,7 +3174,9 @@
                     ).join("");
                     msg.innerHTML = `<span class="sr-only">${esc(listState.loading)}</span>`;
                 } else {
-                    msg.innerHTML = `<div class="loading"><span class="spinner"></span>${esc(listState.loading)}</div>`;
+                    msg.innerHTML = listState.gpsStep != null
+                        ? gpsLoadingHTML(listState.gpsStep, listState.loading)
+                        : `<div class="loading"><span class="spinner"></span>${esc(listState.loading)}</div>`;
                 }
                 return;
             }
@@ -3317,7 +3545,7 @@
                 showList({ ...base, error: gpsErrorText(err), retry: useGPS });
             };
 
-            showList({ ...base, subtitle: "ถ้าเบราว์เซอร์ถาม ให้กดอนุญาตการใช้ตำแหน่ง", loading: "กำลังหาตำแหน่งของคุณ (รอสักครู่ให้ GPS แม่นขึ้น)..." });
+            showList({ ...base, subtitle: "ถ้าเบราว์เซอร์ถาม ให้กดอนุญาตการใช้ตำแหน่ง", loading: "รอสักครู่ให้ GPS แม่นขึ้น...", gpsStep: 0 });
 
             let pos;
             try {
@@ -3333,7 +3561,7 @@
             const lat = pos.coords.latitude;
             const lon = pos.coords.longitude;
 
-            showList({ ...base, subtitle: "พิกัด " + lat.toFixed(5) + ", " + lon.toFixed(5), loading: "กำลังระบุจังหวัด อำเภอ และตำบล..." });
+            showList({ ...base, subtitle: "พิกัด " + lat.toFixed(5) + ", " + lon.toFixed(5), loading: "กำลังเทียบกับเขตการปกครอง...", gpsStep: 1 });
 
             let addr = null;
             try {
@@ -3361,6 +3589,7 @@
             state.level = level;
             state.gps = { lat, lon, accuracy: pos.coords.accuracy, how: found.how, key: "" };
             state.gps.key = placeKey();
+            document.getElementById("listMsg").innerHTML = ""; // ล้างโครงร่างที่ไม่ใช้แล้ว
             openDashboard(level);
         }
 
@@ -3859,6 +4088,53 @@
             </div>`;
         }
 
+        // โครงร่างหน้าต่างข้อมูลทั้งบาน (ใช้ระหว่างหาตำแหน่ง GPS)
+        function windowSkeleton() {
+            return `<div class="window sk-window skeleton" aria-hidden="true">
+                <div class="window-header">
+                    <div class="sk-stack">${sk("220px", "30px")}${sk("160px", "14px")}</div>
+                    ${sk("96px", "26px", "border-radius:50px")}
+                </div>
+                <div class="window-body">
+                    <nav class="sidebar">${Array.from({ length: 6 }, () => sk("100%", "42px", "border-radius:14px;min-width:110px")).join("")}</nav>
+                    <div class="content">${skeletonFor("weather")}</div>
+                </div>
+            </div>`;
+        }
+
+        // หน้าระหว่างหาตำแหน่ง: เรดาร์ + ขั้นตอน + โครงร่างหน้าต่างข้อมูล
+        function gpsLoadingHTML(step, hint) {
+            const steps = ["หาตำแหน่งของคุณ", "ระบุจังหวัด อำเภอ ตำบล", "โหลดสภาพอากาศและข้อมูลพื้นที่"];
+            return `
+                <div class="gps-loading" role="status">
+                    <div class="radar" aria-hidden="true">
+                        <span class="ring"></span><span class="ring"></span><span class="ring"></span>
+                        <span class="radar-pin">📍</span>
+                    </div>
+                    <div>
+                        <ol class="gps-steps">${steps.map((t, i) => `
+                            <li class="${i < step ? "done" : i === step ? "active" : ""}">
+                                <span class="st">${i < step ? "✓" : ""}</span>${t}
+                            </li>`).join("")}
+                        </ol>
+                        <div class="gps-hint">${esc(hint || "")}</div>
+                    </div>
+                </div>
+                ${windowSkeleton()}`;
+        }
+
+        // โครงร่างแผนที่: จุดกระพริบเรียงเป็นรูปประเทศไทย
+        function mapSkeleton(label) {
+            const pts = [[45, 10], [38, 17], [51, 18], [43, 26], [57, 28], [66, 31], [74, 37], [61, 40],
+                         [49, 42], [38, 47], [47, 51], [57, 54], [66, 58], [43, 61], [41, 70], [45, 78], [49, 87]];
+            return `<div class="map-sk" role="status">
+                <div class="map-sk-top">${sk("200px", "36px", "border-radius:50px")}${sk("170px", "36px", "border-radius:50px")}</div>
+                <div class="map-sk-shape">${pts.map(([x, y], i) =>
+                    `<i style="left:${((x - 30) / 50 * 100).toFixed(0)}%;top:${y}%;animation-delay:${(i * 0.12).toFixed(2)}s"></i>`).join("")}</div>
+                <div class="map-sk-label">${esc(label)}</div>
+            </div>`;
+        }
+
         const menus = [
             {
                 id: "weather", icon: "🌤️", label: "สภาพอากาศ", live: true,
@@ -4266,7 +4542,7 @@
             initMap();
             closeSplit();
             state.menu = null;
-            setMapLoading('<div class="loading"><span class="spinner"></span>กำลังโหลดแผนที่และรายชื่อพื้นที่...</div>');
+            setMapLoading(mapSkeleton("กำลังโหลดแผนที่และรายชื่อพื้นที่..."));
 
             try {
                 await loadGeo();
@@ -4935,7 +5211,7 @@
 
             if (!silent) {
                 RISK.selected = null;
-                setRiskLoading('<div class="loading"><span class="spinner"></span>กำลังโหลดข้อมูล...</div>');
+                setRiskLoading(mapSkeleton("กำลังประเมินทุกจังหวัด..."));
                 document.getElementById("riskPanel").innerHTML =
                     `<h3>${RISK_TABS[tabKey].title}</h3>${riskSkeleton()}`;
             }
