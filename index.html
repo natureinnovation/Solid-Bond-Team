@@ -1858,6 +1858,125 @@
             50%      { transform: translate(14px, -12px); opacity: 0.9; }
         }
 
+        /* =========================================================
+           Skeleton loading
+           ========================================================= */
+        .sk {
+            display: block;
+            max-width: 100%;
+            border-radius: 8px;
+            background: linear-gradient(90deg,
+                rgba(255, 255, 255, 0.06) 25%,
+                rgba(255, 255, 255, 0.16) 37%,
+                rgba(255, 255, 255, 0.06) 63%);
+            background-size: 400% 100%;
+            animation: shimmer 1.4s ease-in-out infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes shimmer {
+            from { background-position: 100% 50%; }
+            to   { background-position: 0 50%; }
+        }
+
+        .sk-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .sk-hero {
+            min-height: 132px;
+        }
+
+        .sk-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(200, 230, 201, 0.08);
+        }
+
+        .sk-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 4px 0 6px;
+        }
+
+        .sk-item {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 54px;
+            cursor: default;
+            pointer-events: none;
+        }
+
+        .sk-item .sk {
+            height: 14px;
+        }
+
+        .skeleton .g-card:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* ข้อมูลจริงค่อย ๆ ขึ้นแทนโครงร่าง */
+        .reveal {
+            animation: accFade 0.45s ease;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+        }
+
+        html.light .sk {
+            background: linear-gradient(90deg,
+                rgba(27, 58, 36, 0.06) 25%,
+                rgba(27, 58, 36, 0.13) 37%,
+                rgba(27, 58, 36, 0.06) 63%);
+            background-size: 400% 100%;
+        }
+
+        html.light .sk-row {
+            background: rgba(255, 255, 255, 0.7);
+            border-color: rgba(46, 125, 50, 0.1);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .sk, .reveal {
+                animation: none !important;
+            }
+        }
+
+        /* ป้ายบอกแหล่งข้อมูลค่าฝุ่น */
+        .src-tag {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 500;
+            border-radius: 50px;
+            padding: 3px 10px;
+            margin-bottom: 6px;
+        }
+
+        .src-tag.real {
+            color: #1b5e20;
+            background: #a5d6a7;
+        }
+
+        .src-tag.model {
+            color: #4e342e;
+            background: #ffcc80;
+        }
+
         /* --- ตารางการ์ด --- */
         .gauges {
             display: grid;
@@ -2822,7 +2941,15 @@
             msg.innerHTML = "";
 
             if (listState.loading) {
-                msg.innerHTML = `<div class="loading"><span class="spinner"></span>${esc(listState.loading)}</div>`;
+                if (listState.skeleton) {
+                    // โครงร่างการ์ดรายชื่อ
+                    grid.innerHTML = Array.from({ length: 12 }, (_, i) =>
+                        `<div class="card item sk-item" aria-hidden="true"><span class="sk" style="width:${55 + (i * 17) % 35}%"></span></div>`
+                    ).join("");
+                    msg.innerHTML = `<span class="sr-only">${esc(listState.loading)}</span>`;
+                } else {
+                    msg.innerHTML = `<div class="loading"><span class="spinner"></span>${esc(listState.loading)}</div>`;
+                }
                 return;
             }
 
@@ -2881,7 +3008,7 @@
                 onSelect: selectDistrict
             };
 
-            showList({ ...base, loading: "กำลังโหลดรายชื่อ" + word + "..." });
+            showList({ ...base, loading: "กำลังโหลดรายชื่อ" + word + "...", skeleton: true });
 
             try {
                 await loadGeo();
@@ -3290,6 +3417,53 @@
             return cached(url, () => fetchJSON(url));
         }
 
+        // ----- ค่าฝุ่นจากสถานีตรวจวัดจริงของ Air4Thai (กรมควบคุมมลพิษ) -----
+        const AIR4THAI_URL = "https://air4thai.pcd.go.th/services/getNewAQI_JSON.php";
+        const STATION_MAX_KM = 50;     // ไกลกว่านี้ถือว่าไม่ใช่ค่าของพื้นที่นี้
+        const STATION_MAX_AGE_H = 6;   // ค่าที่เก่ากว่านี้ไม่ใช้
+
+        function getAir4Thai() {
+            return cached(AIR4THAI_URL, () => fetchJSON(AIR4THAI_URL));
+        }
+
+        // อ่านตัวเลขจาก Air4Thai (-1 / -999 / ว่าง = ไม่มีค่า)
+        function a4tNum(v) {
+            const n = parseFloat(v);
+            return isFinite(n) && n >= 0 ? n : null;
+        }
+
+        function distKm(a, b) {
+            const k = Math.cos(((a.lat + b.lat) / 2) * Math.PI / 180);
+            return Math.hypot((a.lon - b.lon) * k, a.lat - b.lat) * 111.32;
+        }
+
+        // สถานีที่ใกล้ที่สุดซึ่งมีค่า PM2.5 ล่าสุด
+        function nearestStation(data, loc) {
+            let best = null;
+            (data && data.stations || []).forEach(s => {
+                const lat = parseFloat(s.lat);
+                const lon = parseFloat(s.long);
+                const last = s.AQILast || {};
+                const pm25 = a4tNum(last.PM25 && last.PM25.value);
+                if (!isFinite(lat) || !isFinite(lon) || pm25 == null) return;
+
+                const measured = new Date(last.date + "T" + (last.time || "00:00") + ":00+07:00").getTime();
+                if (!isFinite(measured) || Date.now() - measured > STATION_MAX_AGE_H * 3600000) return;
+
+                const km = distKm(loc, { lat, lon });
+                if (km > STATION_MAX_KM || (best && km >= best.km)) return;
+                best = {
+                    km,
+                    pm25,
+                    pm10: a4tNum(last.PM10 && last.PM10.value),
+                    name: s.nameTH || s.nameEN || s.stationID,
+                    area: s.areaTH || s.areaEN || "",
+                    measured
+                };
+            });
+            return best;
+        }
+
         // รหัสสภาพอากาศ → ไอคอนและคำอธิบาย (isDay = false จะใช้ไอคอนกลางคืน)
         function weatherText(code, isDay = true) {
             if (code === 0) return [isDay ? "☀️" : "🌙", "ท้องฟ้าแจ่มใส"];
@@ -3630,6 +3804,61 @@
             ).join("") + "</div>";
         }
 
+        // =========================================================
+        // 9.6) Skeleton loading: โครงร่างระหว่างรอข้อมูล
+        // =========================================================
+        const sk = (w, h, extra = "") =>
+            `<span class="sk" style="width:${w};height:${h}${extra ? ";" + extra : ""}"></span>`;
+
+        function skHero() {
+            return `<div class="hero sk-hero">
+                ${sk("64px", "64px", "border-radius:50%")}
+                <div class="sk-stack" style="flex:1">${sk("110px", "40px")}${sk("55%", "16px")}${sk("75%", "12px")}</div>
+            </div>`;
+        }
+
+        function skStats(n) {
+            return '<div class="stats">' + Array.from({ length: n }, () => `
+                <div class="stat sk-stack">${sk("28px", "28px", "border-radius:8px")}${sk("50%", "12px")}${sk("80%", "18px")}</div>`
+            ).join("") + "</div>";
+        }
+
+        function skeletonFor(menuId) {
+            let html = "";
+            if (menuId === "weather") {
+                html = skHero() +
+                    '<div class="gauges">' + Array.from({ length: 4 }, () => `
+                        <div class="g-card sk-stack">
+                            ${sk("55%", "12px", "align-self:flex-start")}
+                            ${sk("80px", "110px", "border-radius:16px;margin:8px auto 4px")}
+                            ${sk("45%", "24px", "margin:0 auto")}
+                            ${sk("75%", "12px", "margin:0 auto")}
+                        </div>`).join("") + "</div>" +
+                    `<div class="sk-stack" style="margin-top:26px">${sk("140px", "16px")}</div>` +
+                    '<div class="acc" style="margin-top:12px">' + Array.from({ length: 5 }, () =>
+                        `<div class="sk-row">${sk("70px", "14px")}${sk("28px", "28px", "border-radius:50%")}${sk("30%", "12px", "flex:1")}${sk("90px", "12px")}</div>`
+                    ).join("") + "</div>";
+            } else if (menuId === "air") {
+                html = skHero() +
+                    `<div class="sk-stack" style="padding:34px 4px 0;margin-bottom:18px">${sk("100%", "12px", "border-radius:12px")}${sk("100%", "10px")}</div>` +
+                    skStats(4);
+            } else {
+                html = skStats(menuId === "info" ? 6 : 3);
+            }
+            return `<div class="skeleton" aria-busy="true"><span class="sr-only">กำลังโหลดข้อมูล...</span>${html}</div>`;
+        }
+
+        function riskSkeleton() {
+            return `<div class="skeleton sk-stack" aria-busy="true">
+                <span class="sr-only">กำลังประเมินทุกจังหวัด...</span>
+                ${sk("100%", "12px")}${sk("90%", "12px")}${sk("60%", "12px")}
+                <div class="sk-chips">${sk("110px", "24px", "border-radius:50px")}${sk("90px", "24px", "border-radius:50px")}${sk("120px", "24px", "border-radius:50px")}</div>
+                ${Array.from({ length: 7 }, () =>
+                    `<div class="sk-row">${sk("10px", "10px", "border-radius:50%")}<span class="sk-stack" style="flex:1">${sk("45%", "14px")}${sk("75%", "10px")}</span>${sk("64px", "20px", "border-radius:50px")}</div>`
+                ).join("")}
+            </div>`;
+        }
+
         const menus = [
             {
                 id: "weather", icon: "🌤️", label: "สภาพอากาศ", live: true,
@@ -3670,34 +3899,67 @@
                 desc: "ค่าฝุ่น PM2.5 และ PM10 ตอนนี้",
                 async render() {
                     const loc = await state.locPromise;
-                    const a = await getAir(loc);
-                    const pm25 = a.current.pm2_5;
-                    const lv = pmLevel(pm25);
+
+                    // ใช้ค่าจากสถานีวัดจริงก่อน ถ้าไม่มีสถานีใกล้ ๆ ค่อยใช้ค่าประมาณจากแบบจำลอง
+                    const [a4t, om] = await Promise.allSettled([getAir4Thai(), getAir(loc)]);
+                    const st = a4t.status === "fulfilled" ? nearestStation(a4t.value, loc) : null;
+                    const a = om.status === "fulfilled" ? om.value : null;
+                    if (!st && !a) throw new Error("air");
+
+                    const pm25 = st ? st.pm25 : a.current.pm2_5;
+                    const pm10 = st && st.pm10 != null ? st.pm10 : a && a.current.pm10;
 
                     if (pm25 == null || !isFinite(pm25)) {
                         return `<div class="risk-empty">ยังไม่มีข้อมูลค่าฝุ่นของพื้นที่นี้ในตอนนี้ ลองใหม่อีกครั้งภายหลัง</div>
                             <p class="note">${SOURCE_NOTE}</p>`;
                     }
+                    const lv = pmLevel(pm25);
                     const face = ["😄", "🙂", "😐", "😷", "🤢"][pmIndex(pm25)];
+
+                    const measuredText = st
+                        ? new Date(st.measured).toLocaleString("th-TH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + " น."
+                        : formatTime(a.current.time);
+
+                    const sourceTag = st
+                        ? `<span class="src-tag real">📡 วัดจริงจากสถานี</span>`
+                        : `<span class="src-tag model">🛰️ ค่าประมาณจากแบบจำลอง</span>`;
+
+                    const stats = [];
+                    if (st) {
+                        stats.push(["📍", "สถานีตรวจวัด", st.name + (st.area ? " · " + st.area : "")]);
+                        stats.push(["📏", "ระยะห่างจากพื้นที่", st.km < 1 ? "น้อยกว่า 1 กม." : st.km.toFixed(1) + " กม."]);
+                    }
+                    stats.push(["🌫️", "PM10", pm10 != null && isFinite(pm10) ? Math.round(pm10) + " มคก./ลบ.ม." : "-"]);
+                    stats.push(["💡", "คำแนะนำ", lv.tip]);
+                    stats.push(["🕒", st ? "เวลาที่วัด" : "อัปเดต", measuredText]);
+
+                    let why = "";
+                    if (!st) {
+                        why = a4t.status === "fulfilled"
+                            ? "⚠️ ไม่มีสถานีตรวจวัดของ Air4Thai ในระยะ " + STATION_MAX_KM + " กม. ที่มีค่าล่าสุด จึงใช้ค่าประมาณจากแบบจำลองแทน ค่าอาจต่างจากที่วัดได้จริง<br>"
+                            : "⚠️ ดึงข้อมูลสถานีตรวจวัดจาก Air4Thai ไม่ได้ในตอนนี้ จึงใช้ค่าประมาณจากแบบจำลองแทน ค่าอาจต่างจากที่วัดได้จริง<br>";
+                    }
+
+                    const source = st
+                        ? 'ข้อมูลจากสถานีตรวจวัดของ <a href="https://air4thai.pcd.go.th/" target="_blank" rel="noopener">Air4Thai</a> กรมควบคุมมลพิษ'
+                        : SOURCE_NOTE + ' · ดูค่าจากสถานีตรวจวัดจริงได้ที่ <a href="https://air4thai.pcd.go.th/" target="_blank" rel="noopener">Air4Thai</a>';
+
+                    const fetched = st ? a4t.value : a;
 
                     return `
                         <div class="hero sky">
                             ${dustHTML(pm25)}
                             <div class="h-icon float">${face}</div>
                             <div>
+                                ${sourceTag}
                                 <div class="h-sub">PM2.5 (ไมโครกรัม/ลบ.ม.)</div>
                                 <div class="h-temp">${countNum(Math.round(pm25))}</div>
                                 <span class="aqi-badge" style="background:${lv.color}">${lv.text}</span>
                             </div>
                         </div>
                         ${pmScaleHTML(pm25)}
-                        ${statsHTML([
-                            ["🌫️", "PM10", Math.round(a.current.pm10) + " มคก./ลบ.ม."],
-                            ["💡", "คำแนะนำ", lv.tip],
-                            ["🕒", "อัปเดต", formatTime(a.current.time)]
-                        ])}
-                        <p class="note">${liveNote(a)}${SOURCE_NOTE} · เป็นค่าประมาณจากแบบจำลอง
-                            ดูค่าจากสถานีตรวจวัดจริงได้ที่ <a href="https://air4thai.pcd.go.th/" target="_blank" rel="noopener">Air4Thai</a>${approxNote(loc)}</p>
+                        ${statsHTML(stats)}
+                        <p class="note">${why}${liveNote(fetched)}${source}${approxNote(loc)}</p>
                     `;
                 }
             },
@@ -4170,7 +4432,7 @@
                 <div class="now-viewing"><span class="dot"></span>กำลังดู</div>
                 <h3>${menu.icon} ${menu.label}</h3>
                 <p class="desc">${menu.desc}</p>
-                <div id="menuBody"><div class="loading"><span class="spinner"></span>กำลังโหลดข้อมูล...</div></div>
+                <div id="menuBody">${skeletonFor(id)}</div>
             `;
 
             content.classList.remove("fade");
@@ -4198,6 +4460,9 @@
             if (token !== menuToken) return;
             const body = document.getElementById("menuBody");
             body.innerHTML = html;
+            body.classList.remove("reveal");
+            void body.offsetWidth;
+            body.classList.add("reveal");
             countUp(body);
             state.renderedAt = Date.now();
         }
@@ -4672,7 +4937,7 @@
                 RISK.selected = null;
                 setRiskLoading('<div class="loading"><span class="spinner"></span>กำลังโหลดข้อมูล...</div>');
                 document.getElementById("riskPanel").innerHTML =
-                    `<h3>${RISK_TABS[tabKey].title}</h3><div class="loading"><span class="spinner"></span>กำลังประเมินทุกจังหวัด...</div>`;
+                    `<h3>${RISK_TABS[tabKey].title}</h3>${riskSkeleton()}`;
             }
 
             try {
