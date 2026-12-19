@@ -1484,6 +1484,246 @@
             border-color: rgba(85, 139, 47, 0.3);
         }
 
+        /* =========================================================
+           ปุ่ม GPS
+           ========================================================= */
+        .gps-card {
+            background: linear-gradient(to right, rgba(66, 165, 245, 0.22), rgba(255, 255, 255, 0.05));
+            border-color: rgba(100, 181, 246, 0.4);
+        }
+
+        .gps-card .arrow {
+            color: #90caf9;
+        }
+
+        html.light .gps-card {
+            background: linear-gradient(to right, rgba(144, 202, 249, 0.55), rgba(255, 255, 255, 0.7));
+            border-color: rgba(30, 136, 229, 0.4);
+        }
+
+        html.light .gps-card .arrow {
+            color: #1e88e5;
+        }
+
+        /* =========================================================
+           พยากรณ์ 14 วัน แบบ Accordion
+           ========================================================= */
+        .acc {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .acc-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(200, 230, 201, 0.1);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: background 0.25s, border-color 0.25s;
+        }
+
+        .acc-item[open] {
+            background: rgba(106, 159, 78, 0.12);
+            border-color: rgba(139, 195, 74, 0.35);
+        }
+
+        .acc-item summary {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            cursor: pointer;
+            list-style: none;
+            user-select: none;
+            transition: background 0.2s;
+        }
+
+        .acc-item summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .acc-item summary:hover {
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .a-day {
+            width: 92px;
+            flex-shrink: 0;
+            font-weight: 500;
+            line-height: 1.3;
+        }
+
+        .a-day small {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 300;
+            color: #a5d6a7;
+        }
+
+        .a-icon {
+            width: 32px;
+            flex-shrink: 0;
+            font-size: 1.5rem;
+            text-align: center;
+        }
+
+        .a-text {
+            flex: 1;
+            min-width: 0;
+            font-size: 0.9rem;
+            font-weight: 300;
+            color: #c8e6c9;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .a-rain {
+            width: 64px;
+            flex-shrink: 0;
+            font-size: 0.85rem;
+            color: #90caf9;
+            text-align: right;
+        }
+
+        .a-range {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+            font-size: 0.9rem;
+        }
+
+        .a-range .lo {
+            width: 30px;
+            text-align: right;
+            color: #a5d6a7;
+        }
+
+        .a-range .hi {
+            width: 30px;
+            font-weight: 500;
+        }
+
+        .a-bar {
+            position: relative;
+            width: 70px;
+            height: 6px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .a-bar i {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            border-radius: 6px;
+            background: linear-gradient(to right, #4fc3f7, #ffca28, #ff7043);
+        }
+
+        .a-arrow {
+            flex-shrink: 0;
+            color: #a5d6a7;
+            transition: transform 0.25s;
+        }
+
+        .acc-item[open] .a-arrow {
+            transform: rotate(180deg);
+        }
+
+        .acc-body {
+            padding: 4px 16px 16px;
+            animation: fadeIn 0.35s ease;
+        }
+
+        .acc-body .stats {
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 10px;
+        }
+
+        .acc-body .stat {
+            padding: 12px 14px;
+        }
+
+        .acc-body .stat .s-icon {
+            font-size: 1.2rem;
+            margin-bottom: 4px;
+        }
+
+        .acc-body .stat .s-value {
+            font-size: 1rem;
+        }
+
+        .acc-sep {
+            font-size: 0.8rem;
+            font-weight: 300;
+            color: #ffcc80;
+            padding: 8px 4px 2px;
+        }
+
+        .window.compact .a-bar {
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .a-text,
+            .a-bar {
+                display: none;
+            }
+
+            .a-day {
+                width: auto;
+                flex: 1;
+            }
+
+            .acc-item summary {
+                gap: 10px;
+                padding: 12px;
+            }
+
+            .acc-body {
+                padding: 4px 10px 12px;
+            }
+
+            .acc-body .stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+            }
+        }
+
+        html.light .acc-item {
+            background: rgba(255, 255, 255, 0.85);
+            border-color: rgba(46, 125, 50, 0.12);
+        }
+
+        html.light .acc-item[open] {
+            background: rgba(220, 237, 200, 0.9);
+            border-color: rgba(85, 139, 47, 0.4);
+        }
+
+        html.light .acc-item summary:hover {
+            background: rgba(0, 0, 0, 0.03);
+        }
+
+        html.light .a-day small,
+        html.light .a-text,
+        html.light .a-range .lo,
+        html.light .a-arrow {
+            color: #4e6e52;
+        }
+
+        html.light .a-rain {
+            color: #1e88e5;
+        }
+
+        html.light .a-bar {
+            background: rgba(0, 0, 0, 0.08);
+        }
+
+        html.light .acc-sep {
+            color: #e65100;
+        }
+
         /* เว้นที่ด้านบนบนมือถือ ไม่ให้สวิตช์โหมดทับปุ่มย้อนกลับ */
         @media (max-width: 600px) {
             .screen {
@@ -1516,6 +1756,15 @@
             <button class="back-btn" id="regionBack">← กลับหน้าแรก</button>
             <h2>เลือกภูมิภาค</h2>
             <p class="subtitle">เลือกภาคที่ต้องการดูข้อมูล หรือเลือกจากแผนที่</p>
+
+            <button class="card map-card gps-card" id="gpsEntry">
+                <div class="icon">📍</div>
+                <div>
+                    <div class="name">ใช้ตำแหน่งปัจจุบัน (GPS)</div>
+                    <div class="count">หาจังหวัด อำเภอ และตำบลที่คุณอยู่ แล้วแสดงข้อมูลทันที</div>
+                </div>
+                <div class="arrow">→</div>
+            </button>
 
             <button class="card map-card" id="mapEntry">
                 <div class="icon">🗺️</div>
@@ -1831,7 +2080,9 @@
             tambon: null,
             level: "province",   // province | district | tambon
             locPromise: null,
-            menu: null
+            menu: null,
+            gps: null,           // { lat, lon, accuracy, tambonId } เมื่อมาจากโหมด GPS
+            openDay: 0           // วันที่เปิดอยู่ใน Accordion พยากรณ์
         };
 
         function provinceTitle(name) {
@@ -1951,6 +2202,7 @@
 
         // เลือกจังหวัด → รายชื่ออำเภอ
         async function selectProvince(name) {
+            state.gps = null;
             state.province = name;
             state.provinceRec = null;
             state.district = null;
@@ -2056,6 +2308,12 @@
         }
 
         async function resolveLocation() {
+            // มาจากโหมด GPS: ใช้พิกัดจริงของผู้ใช้
+            if (state.level === "tambon" && state.gps && state.tambon &&
+                state.gps.tambonId === String(state.tambon.id)) {
+                return { lat: state.gps.lat, lon: state.gps.lon, approx: false, gps: true };
+            }
+
             let c = null;
             let approx = false;
 
@@ -2081,6 +2339,101 @@
 
             if (!c) throw new Error("ไม่พบพิกัดของพื้นที่นี้");
             return { ...c, approx };
+        }
+
+        // =========================================================
+        // 8.5) โหมด GPS: หาตำบลที่ใกล้ตำแหน่งผู้ใช้ที่สุด
+        // =========================================================
+        function getPosition() {
+            return new Promise((resolve, reject) => {
+                if (!navigator.geolocation) return reject({ code: "unsupported" });
+                navigator.geolocation.getCurrentPosition(resolve, reject, {
+                    enableHighAccuracy: true,
+                    timeout: 15000,
+                    maximumAge: 60000
+                });
+            });
+        }
+
+        function gpsErrorText(err) {
+            const code = err && err.code;
+            if (code === "geo") return "โหลดรายชื่อพื้นที่ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่";
+            if (code === "outside") return "ตำแหน่งของคุณอยู่นอกประเทศไทย เลือกพื้นที่เองจากรายการหรือแผนที่ได้เลย";
+            if (code === "notfound") return "ไม่พบตำบลที่ตรงกับตำแหน่งนี้ ลองเลือกพื้นที่เองจากรายการหรือแผนที่";
+            if (!window.isSecureContext) return "การหาตำแหน่งใช้ได้เฉพาะเว็บที่เปิดผ่าน https เท่านั้น";
+            if (code === "unsupported") return "เบราว์เซอร์นี้ไม่รองรับการหาตำแหน่ง";
+            if (code === 1) return "เว็บยังไม่ได้รับอนุญาตให้ใช้ตำแหน่ง เปิดสิทธิ์ตำแหน่งในการตั้งค่าเบราว์เซอร์แล้วลองใหม่ หรือเลือกพื้นที่เองก็ได้";
+            if (code === 2) return "หาตำแหน่งไม่ได้ในตอนนี้ ตรวจสอบว่าเปิด GPS หรือบริการตำแหน่งของเครื่องไว้";
+            if (code === 3) return "หาตำแหน่งไม่ทันเวลา ลองไปที่โล่งหรือเปิด GPS แล้วลองใหม่";
+            return "หาตำแหน่งไม่สำเร็จ ลองใหม่อีกครั้ง";
+        }
+
+        function nearestTambon(lat, lon) {
+            const k = Math.cos(lat * Math.PI / 180);
+            let best = null;
+            let bestD = Infinity;
+            geo.tambons.forEach(t => {
+                const c = coordOf(t);
+                if (!c) return;
+                const dx = (c.lon - lon) * k;
+                const dy = c.lat - lat;
+                const dd = dx * dx + dy * dy;
+                if (dd < bestD) {
+                    bestD = dd;
+                    best = t;
+                }
+            });
+            return best ? { tambon: best, km: Math.sqrt(bestD) * 111.32 } : null;
+        }
+
+        let gpsRun = 0;
+
+        async function useGPS() {
+            const run = ++gpsRun;
+            const base = {
+                title: "📍 ตำแหน่งปัจจุบัน",
+                backLabel: "← กลับไปเลือกภูมิภาค",
+                back: () => {
+                    gpsRun++; // ยกเลิกการหาตำแหน่งที่ค้างอยู่
+                    showScreen("regionScreen");
+                }
+            };
+            const fail = err => {
+                if (run !== gpsRun) return;
+                showList({ ...base, error: gpsErrorText(err), retry: useGPS });
+            };
+
+            showList({ ...base, subtitle: "ถ้าเบราว์เซอร์ถาม ให้กดอนุญาตการใช้ตำแหน่ง", loading: "กำลังหาตำแหน่งของคุณ..." });
+
+            let pos;
+            try {
+                [pos] = await Promise.all([
+                    getPosition(),
+                    loadGeo().catch(() => { throw { code: "geo" }; })
+                ]);
+            } catch (err) {
+                return fail(err);
+            }
+            if (run !== gpsRun) return;
+
+            const lat = pos.coords.latitude;
+            const lon = pos.coords.longitude;
+            const found = nearestTambon(lat, lon);
+            if (!found || found.km > 25) return fail({ code: "outside" });
+
+            const tambon = found.tambon;
+            const district = geo.districts.find(d => String(d.id) === String(tambon.district_id));
+            const province = district && geo.provinces.find(p => String(p.id) === String(district.province_id));
+            const region = province && regionOf(thName(province));
+            if (!region) return fail({ code: "notfound" });
+
+            state.region = region;
+            state.province = thName(province);
+            state.provinceRec = province;
+            state.district = district;
+            state.tambon = tambon;
+            state.gps = { lat, lon, accuracy: pos.coords.accuracy, tambonId: String(tambon.id) };
+            openDashboard("tambon");
         }
 
         // =========================================================
@@ -2122,8 +2475,9 @@
             const url = "https://api.open-meteo.com/v1/forecast" +
                 "?latitude=" + loc.lat.toFixed(4) + "&longitude=" + loc.lon.toFixed(4) +
                 "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m" +
-                "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max" +
-                "&timezone=Asia%2FBangkok&forecast_days=5";
+                "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max," +
+                "precipitation_sum,wind_speed_10m_max,sunrise,sunset" +
+                "&timezone=Asia%2FBangkok&forecast_days=14";
             return cached(url, () => fetchJSON(url));
         }
 
@@ -2166,16 +2520,89 @@
             return iso ? iso.split("T")[1] + " น." : "-";
         }
 
-        function dayName(dateStr, index) {
-            if (index === 0) return "วันนี้";
+        // ชื่อวัน + วันที่ เช่น ["พรุ่งนี้", "21 ธ.ค."]
+        function dayLabel(dateStr, index) {
             const d = new Date(dateStr + "T00:00:00");
-            return d.toLocaleDateString("th-TH", { weekday: "short", day: "numeric", month: "short" });
+            const date = d.toLocaleDateString("th-TH", { day: "numeric", month: "short" });
+            if (index === 0) return ["วันนี้", date];
+            if (index === 1) return ["พรุ่งนี้", date];
+            return [d.toLocaleDateString("th-TH", { weekday: "long" }).replace(/^วัน/, ""), date];
+        }
+
+        function uvText(uv) {
+            if (uv == null) return "-";
+            const v = Math.round(uv);
+            if (uv < 3) return v + " (ต่ำ)";
+            if (uv < 6) return v + " (ปานกลาง)";
+            if (uv < 8) return v + " (สูง)";
+            if (uv < 11) return v + " (สูงมาก)";
+            return v + " (อันตราย)";
+        }
+
+        function orDash(v, suffix) {
+            return v == null || !isFinite(v) ? "-" : v + (suffix || "");
+        }
+
+        // พยากรณ์ 14 วัน แบบ Accordion (เปิดได้ทีละวัน)
+        function forecastHTML(d) {
+            const mins = d.temperature_2m_min.filter(v => v != null);
+            const maxs = d.temperature_2m_max.filter(v => v != null);
+            const lo = Math.min(...mins);
+            const hi = Math.max(...maxs);
+            const span = Math.max(hi - lo, 1);
+
+            return '<div class="acc">' + d.time.map((date, i) => {
+                const [icon, text] = weatherText(d.weather_code[i]);
+                const tMax = d.temperature_2m_max[i];
+                const tMin = d.temperature_2m_min[i];
+                const width = Math.max(((tMax - tMin) / span) * 100, 6);
+                const left = Math.min(((tMin - lo) / span) * 100, 100 - width);
+                const [dName, dDate] = dayLabel(date, i);
+                const sunTimes = d.sunrise && d.sunset
+                    ? d.sunrise[i].split("T")[1] + " / " + d.sunset[i].split("T")[1] + " น."
+                    : "-";
+
+                const sep = i === 7
+                    ? '<div class="acc-sep">⚠️ วันที่ 8–14 เป็นแนวโน้มคร่าว ๆ ความแม่นยำจะลดลงเรื่อย ๆ</div>'
+                    : "";
+
+                return sep + `
+                    <details class="acc-item" name="forecast" data-i="${i}"${state.openDay === i ? " open" : ""}>
+                        <summary>
+                            <span class="a-day">${dName}<small>${dDate}</small></span>
+                            <span class="a-icon">${icon}</span>
+                            <span class="a-text">${text}</span>
+                            <span class="a-rain">🌧️ ${orDash(d.precipitation_probability_max[i], "%")}</span>
+                            <span class="a-range">
+                                <span class="lo">${Math.round(tMin)}°</span>
+                                <span class="a-bar"><i style="left:${left.toFixed(1)}%;width:${width.toFixed(1)}%"></i></span>
+                                <span class="hi">${Math.round(tMax)}°</span>
+                            </span>
+                            <span class="a-arrow">▾</span>
+                        </summary>
+                        <div class="acc-body">
+                            ${statsHTML([
+                                [icon, "สภาพอากาศ", text],
+                                ["🌡️", "อุณหภูมิ", "สูงสุด " + Math.round(tMax) + "° · ต่ำสุด " + Math.round(tMin) + "°"],
+                                ["🌧️", "โอกาสฝนตก", orDash(d.precipitation_probability_max[i], " %")],
+                                ["☔", "ปริมาณฝนรวม", d.precipitation_sum ? orDash(d.precipitation_sum[i], " มม.") : "-"],
+                                ["🍃", "ลมแรงสุด", d.wind_speed_10m_max ? orDash(Math.round(d.wind_speed_10m_max[i]), " กม./ชม.") : "-"],
+                                ["🔆", "ดัชนี UV สูงสุด", uvText(d.uv_index_max[i])],
+                                ["🌅", "พระอาทิตย์ขึ้น / ตก", sunTimes]
+                            ])}
+                        </div>
+                    </details>`;
+            }).join("") + "</div>";
         }
 
         const SOURCE_NOTE = 'ข้อมูลจาก <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0)';
         const STATIC_NOTE = "* ข้อมูลนี้เป็นภาพรวมระดับภาค ควรตรวจสอบรายละเอียดของพื้นที่กับกรมพัฒนาที่ดินอีกครั้ง";
 
         function approxNote(loc) {
+            if (loc.gps) {
+                return "<br>📍 ใช้พิกัดจาก GPS ของคุณ ส่วนชื่อตำบลมาจากตำบลที่จุดศูนย์กลางอยู่ใกล้คุณที่สุด " +
+                    "ถ้าอยู่ใกล้รอยต่อของตำบลอาจคลาดเคลื่อนได้";
+            }
             return loc.approx ? "<br>* ไม่มีพิกัดของพื้นที่นี้โดยตรง จึงใช้พิกัดของพื้นที่ใกล้เคียงแทน" : "";
         }
 
@@ -2194,24 +2621,13 @@
         const menus = [
             {
                 id: "weather", icon: "🌤️", label: "สภาพอากาศ", live: true,
-                desc: "สภาพอากาศตอนนี้และพยากรณ์ 5 วัน",
+                desc: "สภาพอากาศตอนนี้และพยากรณ์ 14 วัน",
                 async render() {
                     const loc = await state.locPromise;
                     const w = await getWeather(loc);
                     const c = w.current;
                     const d = w.daily;
                     const [icon, text] = weatherText(c.weather_code);
-
-                    const days = d.time.map((date, i) => {
-                        const [dIcon] = weatherText(d.weather_code[i]);
-                        return `
-                            <div class="day">
-                                <div class="d-name">${dayName(date, i)}</div>
-                                <div class="d-icon">${dIcon}</div>
-                                <div class="d-temp">${Math.round(d.temperature_2m_max[i])}° / ${Math.round(d.temperature_2m_min[i])}°</div>
-                                <div class="d-rain">🌧️ ${d.precipitation_probability_max[i] ?? "-"}%</div>
-                            </div>`;
-                    }).join("");
 
                     return `
                         <div class="hero">
@@ -2229,8 +2645,8 @@
                             ["🍃", "ความเร็วลม", Math.round(c.wind_speed_10m) + " กม./ชม."],
                             ["🔆", "ดัชนี UV สูงสุดวันนี้", d.uv_index_max[0] ?? "-"]
                         ])}
-                        <div class="section-title">พยากรณ์ 5 วัน</div>
-                        <div class="forecast">${days}</div>
+                        <div class="section-title">พยากรณ์ 14 วัน <small style="font-weight:300;opacity:.75">· แตะวันเพื่อดูรายละเอียด</small></div>
+                        ${forecastHTML(d)}
                         <p class="note">${liveNote(w)}${SOURCE_NOTE}${approxNote(loc)}</p>
                     `;
                 }
@@ -2304,7 +2720,10 @@
                     }
                     try {
                         const loc = await state.locPromise;
-                        list.push(["🧭", "พิกัด", loc.lat.toFixed(4) + ", " + loc.lon.toFixed(4)]);
+                        list.push(["🧭", loc.gps ? "พิกัดของคุณ (GPS)" : "พิกัด", loc.lat.toFixed(4) + ", " + loc.lon.toFixed(4)]);
+                        if (loc.gps && state.gps.accuracy) {
+                            list.push(["📡", "ความแม่นยำของ GPS", "± " + Math.round(state.gps.accuracy).toLocaleString("th-TH") + " เมตร"]);
+                        }
                     } catch (e) {
                         // ไม่มีพิกัดก็ไม่เป็นไร
                     }
@@ -2319,6 +2738,7 @@
         // mode = "screen" (หน้าต่างเต็มหน้า) หรือ "map" (กรอบขวาข้างแผนที่)
         function openDashboard(level, mode = "screen") {
             state.level = level;
+            state.openDay = 0; // เปิด "วันนี้" ไว้ก่อน
             if (level === "province") {
                 state.district = null;
                 state.tambon = null;
@@ -2602,6 +3022,7 @@
 
         // ระดับจังหวัด: ซ่อนจังหวัดอื่น แสดงหมุดอำเภอ
         function mapProvince(name) {
+            state.gps = null;
             const rec = idx.provinceByName[name];
             mapLevel = "province";
             state.region = regionOf(name);
@@ -3296,6 +3717,22 @@
         // 13) ผูกปุ่มต่าง ๆ
         // =========================================================
         document.getElementById("mapEntry").addEventListener("click", openMap);
+        document.getElementById("gpsEntry").addEventListener("click", useGPS);
+
+        // Accordion พยากรณ์: เปิดได้ทีละวัน และจำวันที่เปิดไว้ตอนอัปเดตอัตโนมัติ
+        document.addEventListener("toggle", e => {
+            const item = e.target;
+            if (!item.classList || !item.classList.contains("acc-item")) return;
+            const i = Number(item.dataset.i);
+            if (item.open) {
+                state.openDay = i;
+                item.parentElement.querySelectorAll(".acc-item[open]").forEach(o => {
+                    if (o !== item) o.open = false;
+                });
+            } else if (state.openDay === i) {
+                state.openDay = null;
+            }
+        }, true);
         document.getElementById("mapBack").addEventListener("click", mapBack);
 
         document.getElementById("startBtn").addEventListener("click", () => {
