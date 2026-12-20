@@ -2300,6 +2300,275 @@
             }
         }
 
+        /* =========================================================
+           พยากรณ์รายชั่วโมง
+           ========================================================= */
+        .hr-wrap {
+            margin-bottom: 14px;
+        }
+
+        .hr-head {
+            font-weight: 500;
+            margin: 2px 0 8px;
+        }
+
+        .hr-head small {
+            font-weight: 300;
+            font-size: 0.78rem;
+            color: #a5d6a7;
+            margin-left: 6px;
+        }
+
+        .hr-scroller {
+            position: relative;
+        }
+
+        .hr-strip {
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            scrollbar-width: none;
+            overscroll-behavior-x: contain;
+            -webkit-mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+            mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+        }
+
+        .hr-strip::-webkit-scrollbar {
+            display: none;
+        }
+
+        .hr-inner {
+            position: relative;
+        }
+
+        .hr-line {
+            display: block;
+            overflow: visible;
+        }
+
+        .hr-line polygon {
+            fill: rgba(255, 202, 40, 0.12);
+        }
+
+        .hr-line polyline {
+            fill: none;
+            stroke: #ffca28;
+            stroke-width: 2.5;
+            stroke-linejoin: round;
+            stroke-linecap: round;
+            stroke-dasharray: 1;
+            animation: drawLine 1.2s ease-out both;
+        }
+
+        @keyframes drawLine {
+            from { stroke-dashoffset: 1; }
+            to   { stroke-dashoffset: 0; }
+        }
+
+        .hr-line circle {
+            fill: #ffca28;
+        }
+
+        .hr-line circle.now {
+            fill: #ffffff;
+            stroke: #ffca28;
+            stroke-width: 3;
+        }
+
+        .hr-cells {
+            display: grid;
+        }
+
+        .hr {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            font-family: inherit;
+            color: inherit;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 12px;
+            padding: 6px 2px 8px;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s, opacity 0.2s;
+        }
+
+        .hr:hover {
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .hr.sel {
+            background: rgba(106, 159, 78, 0.22);
+            border-color: rgba(139, 195, 74, 0.5);
+        }
+
+        .hr.past {
+            opacity: 0.45;
+        }
+
+        .hr.past.sel {
+            opacity: 1;
+        }
+
+        .hr-t {
+            font-size: 0.75rem;
+            color: #a5d6a7;
+            white-space: nowrap;
+        }
+
+        .hr.now .hr-t {
+            color: #ffffff;
+            font-weight: 500;
+            background: #7cb342;
+            border-radius: 50px;
+            padding: 0 7px;
+        }
+
+        .hr-i {
+            font-size: 1.3rem;
+            line-height: 1.3;
+        }
+
+        .hr-temp {
+            font-weight: 500;
+        }
+
+        .hr-bar {
+            position: relative;
+            width: 6px;
+            height: 22px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+        }
+
+        .hr-bar i {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 4px;
+            background: #64b5f6;
+        }
+
+        .hr-p {
+            font-size: 0.7rem;
+            color: #90caf9;
+        }
+
+        .hr-p.wet {
+            font-weight: 600;
+            color: #64b5f6;
+        }
+
+        .hr-nav {
+            position: absolute;
+            top: 23px;   /* ระดับเส้นกราฟ ไม่บังไอคอน */
+            z-index: 2;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 1.3rem;
+            line-height: 1;
+            color: #ffffff;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(200, 230, 201, 0.3);
+            transform: translateY(-50%);
+            cursor: pointer;
+        }
+
+        .hr-nav.prev { left: -4px; }
+        .hr-nav.next { right: -4px; }
+
+        @media (hover: hover) {
+            .hr-scroller:hover .hr-nav:not([disabled]) {
+                display: flex;
+            }
+        }
+
+        .hr-detail {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+            font-size: 0.85rem;
+            min-height: 30px;
+        }
+
+        .hr-d-title {
+            font-weight: 500;
+            margin-right: 4px;
+        }
+
+        .hr-chip {
+            font-weight: 300;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(200, 230, 201, 0.12);
+            border-radius: 50px;
+            padding: 3px 10px;
+            white-space: nowrap;
+        }
+
+        html.light .hr-head small,
+        html.light .hr-t {
+            color: #4e6e52;
+        }
+
+        html.light .hr:hover {
+            background: rgba(0, 0, 0, 0.04);
+        }
+
+        html.light .hr.sel {
+            background: rgba(174, 213, 129, 0.45);
+            border-color: rgba(85, 139, 47, 0.5);
+        }
+
+        html.light .hr-line polygon {
+            fill: rgba(239, 108, 0, 0.1);
+        }
+
+        html.light .hr-line polyline,
+        html.light .hr-line circle.now {
+            stroke: #ef6c00;
+        }
+
+        html.light .hr-line circle {
+            fill: #ef6c00;
+        }
+
+        html.light .hr-line circle.now {
+            fill: #ffffff;
+        }
+
+        html.light .hr-bar {
+            background: rgba(0, 0, 0, 0.08);
+        }
+
+        html.light .hr-p {
+            color: #1e88e5;
+        }
+
+        html.light .hr-nav {
+            color: #1b3a24;
+            background: rgba(255, 255, 255, 0.9);
+            border-color: rgba(46, 125, 50, 0.3);
+        }
+
+        html.light .hr-chip {
+            background: rgba(255, 255, 255, 0.85);
+            border-color: rgba(46, 125, 50, 0.15);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .hr-line polyline {
+                animation: none !important;
+            }
+        }
+
         /* กราฟฝุ่นย้อนหลัง 24 ชั่วโมง */
         .pm-history {
             background: rgba(255, 255, 255, 0.05);
@@ -3987,6 +4256,8 @@
                 "wind_direction_10m,is_day" +
                 "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max," +
                 "precipitation_sum,wind_speed_10m_max,sunrise,sunset" +
+                "&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability," +
+                "precipitation,weather_code,wind_speed_10m,is_day" +
                 "&timezone=Asia%2FBangkok&forecast_days=14";
             return cached(url, () => fetchJSON(url));
         }
@@ -4027,6 +4298,12 @@
             };
         }
 
+        // ค่าฝุ่นแสดงทศนิยม 1 ตำแหน่งเสมอ เหมือนเว็บ GISTDA และ Air4Thai (เช่น 36.2, 103.6)
+        function pmFmt(v) {
+            const n = Number(v);
+            return isFinite(n) ? (Math.round(n * 10) / 10).toFixed(1) : "-";
+        }
+
         // กราฟแท่ง 24 ชั่วโมง สีตามระดับฝุ่น + เส้นมาตรฐาน 37.5
         function pmHistoryHTML(history) {
             const STD = 37.5;
@@ -4038,14 +4315,14 @@
                 const bh = Math.max((h.v / max) * H, 2);
                 const lv = pmLevel(h.v);
                 return `<rect x="${(i * (bw + gap)).toFixed(1)}" y="${(H - bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}"
-                    rx="2" fill="${lv.color}" style="animation-delay:${(i * 0.025).toFixed(3)}s"><title>${h.t} น. · ${fmtNum(h.v)} มคก./ลบ.ม.</title></rect>`;
+                    rx="2" fill="${lv.color}" style="animation-delay:${(i * 0.025).toFixed(3)}s"><title>${h.t} น. · ${pmFmt(h.v)} มคก./ลบ.ม.</title></rect>`;
             }).join("");
             const stdY = (H - (STD / max) * H).toFixed(1);
             const first = history[0], last = history[n - 1];
             const peak = history.reduce((m, h) => (h.v > m.v ? h : m), history[0]);
             return `
                 <div class="pm-history">
-                    <div class="pm-h-title">📈 ย้อนหลัง 24 ชั่วโมง <small>สูงสุด ${fmtNum(peak.v)} เมื่อ ${peak.t} น.</small></div>
+                    <div class="pm-h-title">📈 ย้อนหลัง 24 ชั่วโมง <small>สูงสุด ${pmFmt(peak.v)} เมื่อ ${peak.t} น.</small></div>
                     <svg viewBox="0 0 ${W} ${H + 2}" preserveAspectRatio="none" class="pm-h-chart" role="img"
                         aria-label="ค่าฝุ่นย้อนหลัง 24 ชั่วโมง">
                         ${bars}
@@ -4156,8 +4433,117 @@
             return v == null || !isFinite(v) ? "-" : v + (suffix || "");
         }
 
+        // ----- รายชั่วโมงของวันนั้น ๆ: แถบเลื่อนแนวนอน + เส้นกราฟอุณหภูมิ -----
+        const HR_W = 58;   // ความกว้างช่องละชั่วโมง (px)
+        const HR_H = 46;   // ความสูงกราฟอุณหภูมิ (px)
+
+        function hourlyHTML(h, date, nowKey) {
+            if (!h || !Array.isArray(h.time)) return "";
+            const idx = [];
+            h.time.forEach((t, i) => { if (String(t).startsWith(date)) idx.push(i); });
+            if (!idx.length) return "";
+
+            const val = (key, i) => (h[key] ? h[key][i] : null);
+            const temps = idx.map(i => val("temperature_2m", i));
+            const ok = temps.filter(t => t != null && isFinite(t));
+            const lo = Math.min(...ok);
+            const hi = Math.max(...ok);
+            const span = Math.max(hi - lo, 1);
+            const x = k => k * HR_W + HR_W / 2;
+            const y = t => 8 + (1 - (t - lo) / span) * (HR_H - 16);
+            const W = idx.length * HR_W;
+
+            const nowK = idx.findIndex(i => String(h.time[i]).slice(0, 13) === nowKey);
+            const selK = nowK >= 0 ? nowK : Math.min(12, idx.length - 1);   // วันอื่นเลือกเที่ยงวันไว้ก่อน
+
+            const linePts = temps.map((t, k) => (t == null ? null : x(k).toFixed(1) + "," + y(t).toFixed(1))).filter(Boolean);
+            const area = `0,${HR_H} ${linePts.join(" ")} ${W},${HR_H}`;
+            const dots = temps.map((t, k) => t == null ? "" :
+                `<circle cx="${x(k).toFixed(1)}" cy="${y(t).toFixed(1)}" r="${k === nowK ? 5 : 2.6}" class="${k === nowK ? "now" : ""}"/>`).join("");
+
+            const infos = [];
+            const cells = idx.map((i, k) => {
+                const hh = String(h.time[i]).slice(11, 16);
+                const isDay = val("is_day", i) !== 0;
+                const [icon, text] = weatherText(val("weather_code", i), isDay);
+                const temp = val("temperature_2m", i);
+                const p = val("precipitation_probability", i);
+                const info = {
+                    t: hh, icon, text,
+                    temp: temp == null ? null : Math.round(temp),
+                    feel: val("apparent_temperature", i) == null ? null : Math.round(val("apparent_temperature", i)),
+                    hum: val("relative_humidity_2m", i),
+                    wind: val("wind_speed_10m", i) == null ? null : Math.round(val("wind_speed_10m", i)),
+                    mm: val("precipitation", i),
+                    p
+                };
+                infos.push(info);
+                const cls = ["hr", k < nowK ? "past" : "", k === nowK ? "now" : "", k === selK ? "sel" : ""].filter(Boolean).join(" ");
+                return `<button type="button" class="${cls}" data-info="${esc(JSON.stringify(info))}" aria-label="${hh} น. ${esc(text)} ${info.temp ?? "-"} องศา">
+                    <span class="hr-t">${k === nowK ? "ตอนนี้" : hh}</span>
+                    <span class="hr-i">${icon}</span>
+                    <span class="hr-temp">${info.temp ?? "-"}°</span>
+                    <span class="hr-bar"><i style="height:${clamp(p || 0, 0, 100)}%"></i></span>
+                    <span class="hr-p${p >= 50 ? " wet" : ""}">${orDash(p, "%")}</span>
+                </button>`;
+            });
+
+            const selInfo = infos[selK] || null;
+
+            return `
+                <div class="hr-wrap">
+                    <div class="hr-head">🕒 รายชั่วโมง <small>แตะชั่วโมงเพื่อดูรายละเอียด · 💧 = โอกาสฝนตก</small></div>
+                    <div class="hr-scroller">
+                        <button type="button" class="hr-nav prev" aria-label="ชั่วโมงก่อนหน้า">‹</button>
+                        <div class="hr-strip">
+                            <div class="hr-inner" style="width:${W}px">
+                                <svg class="hr-line" width="${W}" height="${HR_H}" viewBox="0 0 ${W} ${HR_H}" aria-hidden="true">
+                                    <polygon points="${area}"/>
+                                    <polyline points="${linePts.join(" ")}" pathLength="1"/>
+                                    ${dots}
+                                </svg>
+                                <div class="hr-cells" style="grid-template-columns:repeat(${idx.length}, ${HR_W}px)">${cells.join("")}</div>
+                            </div>
+                        </div>
+                        <button type="button" class="hr-nav next" aria-label="ชั่วโมงถัดไป">›</button>
+                    </div>
+                    <div class="hr-detail">${selInfo ? hourDetailHTML(selInfo) : ""}</div>
+                </div>`;
+        }
+
+        function hourDetailHTML(o) {
+            const chip = (ic, label) => `<span class="hr-chip">${ic} ${label}</span>`;
+            return `<span class="hr-d-title">${esc(o.t)} น. · ${o.icon} ${esc(o.text)}</span>` +
+                chip("🌡️", (o.temp ?? "-") + "°" + (o.feel != null ? " (รู้สึก " + o.feel + "°)" : "")) +
+                chip("🌧️", "โอกาสฝน " + orDash(o.p, "%")) +
+                chip("☔", "ฝน " + orDash(o.mm, " มม.")) +
+                chip("💧", "ความชื้น " + orDash(o.hum, "%")) +
+                chip("🍃", "ลม " + orDash(o.wind, " กม./ชม."));
+        }
+
+        // เลื่อนแถบรายชั่วโมงให้ชั่วโมงที่เลือก (หรือ "ตอนนี้") อยู่กลางแถบ
+        function centerHours(root) {
+            root.querySelectorAll(".hr-strip").forEach(strip => {
+                if (!strip.clientWidth) return; // อยู่ในวันที่ยังไม่ได้เปิด
+                const target = strip.querySelector(".hr.sel") || strip.querySelector(".hr.now");
+                if (!target) return;
+                const prev = strip.style.scrollBehavior;
+                strip.style.scrollBehavior = "auto";
+                strip.scrollLeft = target.offsetLeft - strip.clientWidth / 2 + target.offsetWidth / 2;
+                strip.style.scrollBehavior = prev;
+                updateHourNav(strip);
+            });
+        }
+
+        function updateHourNav(strip) {
+            const box = strip.parentElement;
+            const max = strip.scrollWidth - strip.clientWidth - 2;
+            box.querySelector(".hr-nav.prev").disabled = strip.scrollLeft <= 2;
+            box.querySelector(".hr-nav.next").disabled = strip.scrollLeft >= max;
+        }
+
         // พยากรณ์ 14 วัน แบบ Accordion (เปิดได้ทีละวัน)
-        function forecastHTML(d) {
+        function forecastHTML(d, hourly, nowKey) {
             const mins = d.temperature_2m_min.filter(v => v != null);
             const maxs = d.temperature_2m_max.filter(v => v != null);
             const lo = Math.min(...mins);
@@ -4194,6 +4580,7 @@
                             <span class="a-arrow">▾</span>
                         </summary>
                         <div class="acc-body">
+                            ${hourlyHTML(hourly, date, nowKey)}
                             ${statsHTML([
                                 [icon, "สภาพอากาศ", text],
                                 ["🌡️", "อุณหภูมิ", "สูงสุด " + Math.round(tMax) + "° · ต่ำสุด " + Math.round(tMin) + "°"],
@@ -4428,7 +4815,7 @@
             return `
                 <div class="pm-scale">
                     <div class="pm-bar">${colors.map(c => `<i style="background:${c}"></i>`).join("")}</div>
-                    <div class="pm-pointer" style="left:${pos.toFixed(1)}%"><span>${Math.round(pm)}</span></div>
+                    <div class="pm-pointer" style="left:${pos.toFixed(1)}%"><span>${pmFmt(pm)}</span></div>
                     <div class="pm-labels">${labels.map(l => `<span>${l}</span>`).join("")}</div>
                 </div>`;
         }
@@ -4574,7 +4961,7 @@
                             ${uvCard(d.uv_index_max[0])}
                         </div>
                         <div class="section-title">พยากรณ์ 14 วัน <small style="font-weight:300;opacity:.75">· แตะวันเพื่อดูรายละเอียด</small></div>
-                        ${forecastHTML(d)}
+                        ${forecastHTML(d, w.hourly, String(c.time || "").slice(0, 13))}
                         <p class="note">${liveNote(w)}${SOURCE_NOTE}${approxNote(loc)}</p>
                     `;
                 }
@@ -4624,15 +5011,15 @@
                     const stats = [];
                     if (src === "gistda") {
                         if (g.place) stats.push(["📍", "พื้นที่ที่วัด", g.place]);
-                        if (g.avg24 != null) stats.push(["📊", "ค่าเฉลี่ย 24 ชั่วโมง", fmtNum(g.avg24) + " มคก./ลบ.ม. · " + pmLevel(g.avg24).text]);
+                        if (g.avg24 != null) stats.push(["📊", "ค่าเฉลี่ย 24 ชั่วโมง", pmFmt(g.avg24) + " มคก./ลบ.ม. · " + pmLevel(g.avg24).text]);
                         stats.push(["📡", "สถานี Air4Thai ใกล้สุด", st
-                            ? st.name + " · " + fmtNum(st.pm25) + " มคก./ลบ.ม. (ห่าง " + st.km.toFixed(1) + " กม.)"
+                            ? st.name + " · " + pmFmt(st.pm25) + " มคก./ลบ.ม. (ห่าง " + st.km.toFixed(1) + " กม.)"
                             : "ไม่มีสถานีในระยะ " + STATION_MAX_KM + " กม."]);
                     } else if (src === "station") {
                         stats.push(["📍", "สถานีตรวจวัด", st.name + (st.area ? " · " + st.area : "")]);
                         stats.push(["📏", "ระยะห่างจากพื้นที่", st.km < 1 ? "น้อยกว่า 1 กม." : st.km.toFixed(1) + " กม."]);
                     }
-                    stats.push(["🌫️", "PM10", pm10 != null && isFinite(pm10) ? Math.round(pm10) + " มคก./ลบ.ม." : "-"]);
+                    stats.push(["🌫️", "PM10", pm10 != null && isFinite(pm10) ? pmFmt(pm10) + " มคก./ลบ.ม." : "-"]);
                     stats.push(["💡", "คำแนะนำ", lv.tip]);
                     stats.push(["🕒", "ข้อมูลเวลา", timeText]);
 
@@ -4658,7 +5045,7 @@
                             <div>
                                 ${tags[src]}
                                 <div class="h-sub">PM2.5 (ไมโครกรัม/ลบ.ม.)</div>
-                                <div class="h-temp">${countNum(Math.round(pm25))}</div>
+                                <div class="h-temp">${countNum(Math.round(pm25 * 10) / 10, 1)}</div>
                                 <span class="aqi-badge" style="background:${lv.color}">${lv.text}</span>
                             </div>
                         </div>
@@ -5171,6 +5558,7 @@
             void body.offsetWidth;
             body.classList.add("reveal");
             countUp(body);
+            centerHours(body);
             state.renderedAt = Date.now();
         }
 
@@ -5198,7 +5586,9 @@
             try {
                 const html = await menu.render();
                 if (token !== menuToken) return;
-                document.getElementById("menuBody").innerHTML = html;
+                const body = document.getElementById("menuBody");
+                body.innerHTML = html;
+                centerHours(body);
                 state.renderedAt = Date.now();
             } catch (err) {
                 // เน็ตหลุดชั่วคราว: คงข้อมูลเดิมไว้ แล้วลองใหม่รอบถัดไป
@@ -5747,6 +6137,28 @@
             });
         }, true);
 
+        // รายชั่วโมง: แตะชั่วโมงเพื่อดูรายละเอียด / ปุ่ม ‹ › เลื่อนแถบ
+        document.addEventListener("click", e => {
+            const nav = e.target.closest(".hr-nav");
+            if (nav) {
+                const strip = nav.parentElement.querySelector(".hr-strip");
+                strip.scrollBy({ left: (nav.classList.contains("next") ? 1 : -1) * strip.clientWidth * 0.8, behavior: "smooth" });
+                return;
+            }
+            const cell = e.target.closest(".hr");
+            if (!cell) return;
+            const wrap = cell.closest(".hr-wrap");
+            wrap.querySelectorAll(".hr.sel").forEach(c => c.classList.remove("sel"));
+            cell.classList.add("sel");
+            try {
+                wrap.querySelector(".hr-detail").innerHTML = hourDetailHTML(JSON.parse(cell.dataset.info));
+            } catch (err) {}
+        });
+
+        document.addEventListener("scroll", e => {
+            if (e.target.classList && e.target.classList.contains("hr-strip")) updateHourNav(e.target);
+        }, true);
+
         // Accordion พยากรณ์: เปิดได้ทีละวัน และจำวันที่เปิดไว้ตอนอัปเดตอัตโนมัติ
         document.addEventListener("toggle", e => {
             const item = e.target;
@@ -5754,6 +6166,7 @@
             const i = Number(item.dataset.i);
             if (item.open) {
                 state.openDay = i;
+                requestAnimationFrame(() => centerHours(item));
                 item.parentElement.querySelectorAll(".acc-item[open]").forEach(o => {
                     if (o !== item) o.open = false;
                 });
