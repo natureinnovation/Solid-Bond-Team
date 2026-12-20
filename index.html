@@ -1623,7 +1623,7 @@
         }
 
         /* =========================================================
-           พยากรณ์ 14 วัน แบบ Accordion
+           พยากรณ์ 10 วัน แบบ Accordion
            ========================================================= */
         .acc {
             display: flex;
@@ -4258,8 +4258,219 @@
                 "precipitation_sum,wind_speed_10m_max,sunrise,sunset" +
                 "&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability," +
                 "precipitation,weather_code,wind_speed_10m,is_day" +
-                "&timezone=Asia%2FBangkok&forecast_days=14";
+                "&timezone=Asia%2FBangkok&forecast_days=10";
             return cached(url, () => fetchJSON(url));
+        }
+
+        // =========================================================
+        // กรมอุตุนิยมวิทยา (TMD NWP API) ใช้ได้ 2 แบบ
+        // 1) ผ่านตัวกลาง (แนะนำ): ใส่ลิงก์ Cloudflare Worker ใน TMD_PROXY
+        //    token จะอยู่ในตัวกลาง ไม่ต้องใส่ TMD_TOKEN ในไฟล์นี้
+        // 2) เรียกตรง: ใส่ access token ใน TMD_TOKEN
+        //    (เบราว์เซอร์อาจบล็อก ถ้าเซิร์ฟเวอร์กรมอุตุฯ ไม่อนุญาตให้เว็บอื่นเรียก)
+        // ถ้าใช้ไม่ได้ทั้งสองแบบ เว็บจะใช้ข้อมูลจาก Open-Meteo ทั้งหมดแทน
+        // =========================================================
+        const TMD_PROXY = "";   // เช่น "https://tmd-proxy.ชื่อของคุณ.workers.dev"
+        const TMD_TOKEN = "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiIsImp0aSI6IjBmNTZjMDY0OTkwMzQ5NjYzMTk0NWM1MjIzZjg0OWIwMDhiNzgyZjdkNzM4NjkyNjJkMGRlNzY5ZmEyM2EyNjQ4MjNlMTBhNDgwNDllZDJlIn0.eyJhdWQiOiIyIiwianRpIjoiMGY1NmMwNjQ5OTAzNDk2NjMxOTQ1YzUyMjNmODQ5YjAwOGI3ODJmN2Q3Mzg2OTI2MmQwZGU3NjlmYTIzYTI2NDgyM2UxMGE0ODA0OWVkMmUiLCJpYXQiOjE3OTc3NTM4MzksIm5iZiI6MTc5Nzc1MzgzOSwiZXhwIjoxODI5Mjg5ODM5LCJzdWIiOiI2ODA0Iiwic2NvcGVzIjpbXX0.rOcfaAWTi9sg1egaol7GlHZ9eGjBVU6D3ddmReq5sbZJlh4rDYHTvLwoAj2T5NwZ-LnUjeVmNnU9V6DFXQiiVOAd9VFxCzzPsIROcl8EgQB0CqfT6fBdZJhZpeL3MM8PHx273naENDttO_xfSn2JAq-AZkXSOpA2ayzxvRynzNhpVfFEhdL-30D3h0CrYy-TSgYqVayqfb3nXyhTW5lpeurDoq8lumVRJdYy35B_cJAQIxw4RmyNJl0ETEKcIYpc6dJuDNfuUHnHb3qQSAdm795MT1EMK2xpjkZffWWUhgrfgrpEIAkWX-cigDdQRYtijiBQ442faX75imE_Bfkkcmr4qDV5O3qtbUEFMcw35muuK4SufsHZk1kwaCCDOCmPYI0YduRHIlvG70rSI4VdYuixtKyNf0VNMQ8MshGxfjIP_DrafvLbhiNVJb9t3zglYMwtILY-2Ry_qdSBB6wKfKK4-4ugQSg3SSaOgXTvwANOH9Tjg8nKMJrDaL4mhGiw2zAaN8JtluJA4wpZAiY7jnSt23VRw8pG9CZqatuw42rV0UTXI9-NZr_WjISWvv_du3L4cY902Z48rielPlZaDkR2ZukkeYUyahQ3irkLmbDJdmgZGqPEHujeQq9MPxFLxrJ1-rAOHog2mQ_40zCa5IwvNAsFhJTV2jn4rJtdEwo";
+        const TMD_BASE = "https://data.tmd.go.th/nwpapi/v1/forecast/location";
+
+        // สร้างลิงก์ตามแบบที่ใช้ (kind = "hourly" หรือ "daily")
+        function tmdUrl(kind, query) {
+            return TMD_PROXY
+                ? TMD_PROXY.replace(/\/+$/, "") + "/" + kind + "?" + query
+                : TMD_BASE + "/" + kind + "/at?" + query;
+        }
+
+        async function fetchTMD(url) {
+            // ผ่านตัวกลางไม่ต้องส่ง token (ตัวกลางใส่ให้เอง)
+            const headers = TMD_PROXY
+                ? { accept: "application/json" }
+                : { accept: "application/json", authorization: "Bearer " + TMD_TOKEN };
+            let res;
+            try {
+                res = await fetch(url, { headers });
+            } catch (e) {
+                // fetch ล้มโดยไม่มีคำตอบ = ถูกบล็อก (CORS) หรือเชื่อมต่อไม่ได้
+                const err = new Error("TMD network");
+                err.code = "network";
+                throw err;
+            }
+            if (!res.ok) {
+                const err = new Error("TMD HTTP " + res.status);
+                err.status = res.status;
+                throw err;
+            }
+            return res.json();
+        }
+
+        // หา array "forecasts" ไม่ว่าจะซ้อนอยู่ชั้นไหน (ชื่อชั้นนอกต่างกันในแต่ละ endpoint)
+        function tmdList(json) {
+            let found = null;
+            (function walk(o) {
+                if (found || !o || typeof o !== "object") return;
+                if (Array.isArray(o.forecasts)) { found = o.forecasts; return; }
+                Object.values(o).forEach(walk);
+            })(json);
+            return (found || []).filter(f => f && f.time && f.data);
+        }
+
+        // วันที่ตามเวลาไทย เช่น "2026-12-20"
+        function bkkDate(offsetDays = 0) {
+            return new Date(Date.now() + 7 * 3600000 + offsetDays * 86400000).toISOString().slice(0, 10);
+        }
+
+        async function getTMD(loc) {
+            if (!TMD_TOKEN && !TMD_PROXY) {
+                const err = new Error("no token");
+                err.code = "no-token";
+                throw err;
+            }
+            const q = "lat=" + loc.lat.toFixed(4) + "&lon=" + loc.lon.toFixed(4);
+            const get = url => cached(url, () => fetchTMD(url));
+            const dF = "&fields=tc_max,tc_min,rh,rain,ws10m,cond";
+            const hF = "&fields=tc,rh,rain,ws10m,wd10m,cond";
+
+            // รายวัน 10 วัน / รายชั่วโมง 72 ชั่วโมง (ขอได้ครั้งละไม่เกิน 48 ชั่วโมง จึงแบ่งเป็น 2 ครั้ง)
+            const results = await Promise.allSettled([
+                get(tmdUrl("daily", q + "&duration=10" + dF))
+                    .catch(() => get(tmdUrl("daily", q + "&duration=7" + dF))),
+                get(tmdUrl("hourly", q + "&date=" + bkkDate(0) + "&hour=0&duration=48" + hF))
+                    .catch(() => get(tmdUrl("hourly", q + "&duration=48" + hF))),
+                get(tmdUrl("hourly", q + "&date=" + bkkDate(2) + "&hour=0&duration=24" + hF))
+            ]);
+            const pick = r => (r.status === "fulfilled" ? tmdList(r.value) : []);
+            const out = { daily: pick(results[0]), hourly: pick(results[1]).concat(pick(results[2])) };
+            if (!out.daily.length && !out.hourly.length) {
+                const failed = results.find(r => r.status === "rejected");
+                throw failed ? failed.reason : new Error("TMD empty");
+            }
+            return out;
+        }
+
+        // รหัสสภาพอากาศของกรมอุตุฯ (1–12)
+        function tmdText(cond, isDay = true) {
+            const list = {
+                1: [isDay ? "☀️" : "🌙", "ท้องฟ้าแจ่มใส"],
+                2: [isDay ? "⛅" : "☁️", "มีเมฆบางส่วน"],
+                3: ["☁️", "เมฆเป็นส่วนมาก"],
+                4: ["☁️", "มีเมฆมาก"],
+                5: ["🌦️", "ฝนตกเล็กน้อย"],
+                6: ["🌧️", "ฝนปานกลาง"],
+                7: ["🌧️", "ฝนตกหนัก"],
+                8: ["⛈️", "ฝนฟ้าคะนอง"],
+                9: ["🥶", "อากาศหนาวจัด"],
+                10: ["❄️", "อากาศหนาว"],
+                11: ["🌬️", "อากาศเย็น"],
+                12: ["🥵", "อากาศร้อนจัด"]
+            };
+            return list[Math.round(cond)] || null;
+        }
+
+        // แปลงเป็นรหัสแบบ Open-Meteo เพื่อใช้เอฟเฟกต์ท้องฟ้าเดิม
+        function tmdToWmo(cond) {
+            return { 1: 0, 2: 2, 3: 3, 4: 3, 5: 61, 6: 63, 7: 65, 8: 95, 9: 1, 10: 1, 11: 1, 12: 0 }[Math.round(cond)] ?? 3;
+        }
+
+        function condText(wmoCode, tmdCond, isDay = true) {
+            return (tmdCond != null && tmdText(tmdCond, isDay)) || weatherText(wmoCode, isDay);
+        }
+
+        const num = v => (v != null && isFinite(v) ? Number(v) : null);
+
+        // อุณหภูมิที่รู้สึกจริง จากอุณหภูมิ + ความชื้น (ดัชนีความร้อนของ NOAA) ใช้คู่กับค่าของกรมอุตุฯ
+        function feelsLike(tc, rh) {
+            if (tc == null || rh == null) return null;
+            if (tc < 27 || rh < 40) return tc;
+            const T = tc * 9 / 5 + 32;
+            const HI = -42.379 + 2.04901523 * T + 10.14333127 * rh - 0.22475541 * T * rh -
+                0.00683783 * T * T - 0.05481717 * rh * rh + 0.00122874 * T * T * rh +
+                0.00085282 * T * rh * rh - 0.00000199 * T * T * rh * rh;
+            return (HI - 32) * 5 / 9;
+        }
+
+        // ใช้ค่าของกรมอุตุฯ ทับค่าของ Open-Meteo ในช่องที่กรมอุตุฯ มี
+        // (โอกาสฝนตก UV เวลาพระอาทิตย์ และอุณหภูมิที่รู้สึกจริง ยังมาจาก Open-Meteo)
+        function mergeTMD(w, t, err) {
+            const m = JSON.parse(JSON.stringify(w));   // ไม่แก้ข้อมูลที่เก็บไว้ในแคช
+            m._fetchedAt = w._fetchedAt;
+            m._tmd = { ok: false, err };
+            const d = m.daily;
+            const h = m.hourly;
+            const c = m.current;
+            d._cond = d.time.map(() => null);
+            if (h && h.time) {
+                h._cond = h.time.map(() => null);
+                h._src = h.time.map(() => "om");
+            }
+            if (!t) return m;
+
+            const dmap = {};
+            t.daily.forEach(f => { dmap[String(f.time).slice(0, 10)] = f.data; });
+            let days = 0;
+            d.time.forEach((day, i) => {
+                const x = dmap[day];
+                if (!x) return;
+                days++;
+                if (num(x.tc_max) != null) d.temperature_2m_max[i] = num(x.tc_max);
+                if (num(x.tc_min) != null) d.temperature_2m_min[i] = num(x.tc_min);
+                if (num(x.rain) != null && d.precipitation_sum) d.precipitation_sum[i] = num(x.rain);
+                if (num(x.cond) != null) d._cond[i] = num(x.cond);
+            });
+
+            const hmap = {};
+            t.hourly.forEach(f => { hmap[String(f.time).slice(0, 13)] = f.data; });
+            let hours = 0;
+            if (h && h.time) {
+                h.time.forEach((tt, i) => {
+                    const x = hmap[String(tt).slice(0, 13)];
+                    if (!x) return;
+                    hours++;
+                    h._src[i] = "tmd";
+                    if (num(x.tc) != null) h.temperature_2m[i] = num(x.tc);
+                    if (num(x.rh) != null) h.relative_humidity_2m[i] = num(x.rh);
+                    if (num(x.rain) != null) h.precipitation[i] = num(x.rain);
+                    if (num(x.ws10m) != null) h.wind_speed_10m[i] = num(x.ws10m) * 3.6;   // m/s → กม./ชม.
+                    if (num(x.cond) != null) h._cond[i] = num(x.cond);
+                    if (h.apparent_temperature) h.apparent_temperature[i] = feelsLike(num(x.tc), num(x.rh));
+                });
+            }
+
+            const now = hmap[String(c.time || "").slice(0, 13)];
+            if (now) {
+                c._src = "tmd";
+                if (num(now.tc) != null) c.temperature_2m = num(now.tc);
+                if (num(now.rh) != null) c.relative_humidity_2m = num(now.rh);
+                if (num(now.rain) != null) c.precipitation = num(now.rain);
+                if (num(now.ws10m) != null) c.wind_speed_10m = num(now.ws10m) * 3.6;
+                if (num(now.wd10m) != null) c.wind_direction_10m = num(now.wd10m);
+                if (num(now.cond) != null) c._cond = num(now.cond);
+                const fl = feelsLike(num(now.tc), num(now.rh));
+                if (fl != null) c.apparent_temperature = fl;
+            }
+
+            m._tmd = { ok: days + hours > 0, days, hours, err };
+            return m;
+        }
+
+        function weatherSourceNote(w) {
+            const t = w._tmd || {};
+            const om = '<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0)';
+            const tmd = '<a href="https://www.tmd.go.th/" target="_blank" rel="noopener">กรมอุตุนิยมวิทยา</a>';
+            if (t.ok) {
+                return "ข้อมูลอุณหภูมิ ความชื้น ฝน ลม และสภาพอากาศจาก " + tmd +
+                    " (รายชั่วโมง " + t.hours + " ชั่วโมง · รายวัน " + t.days + " วัน) · โอกาสฝนตก UV และเวลาพระอาทิตย์จาก " + om +
+                    (t.days < 10 ? "<br>* วันที่กรมอุตุฯ ยังไม่มีข้อมูล ใช้ค่าจาก Open-Meteo แทน" : "") + "<br>";
+            }
+            const e = t.err || {};
+            let why = "ดึงข้อมูลจากกรมอุตุนิยมวิทยาไม่ได้ในตอนนี้";
+            if (e.code === "no-token") why = "ยังไม่ได้ใส่ access token หรือลิงก์ตัวกลางของกรมอุตุนิยมวิทยา";
+            else if (e.code === "network") why = TMD_PROXY
+                ? "เชื่อมต่อตัวกลาง (TMD_PROXY) ไม่ได้ ตรวจสอบลิงก์ตัวกลางอีกครั้ง"
+                : "เบราว์เซอร์บล็อกการเรียกข้อมูลจากเซิร์ฟเวอร์กรมอุตุฯ โดยตรง (CORS) ต้องเรียกผ่านตัวกลาง";
+            else if (e.status === 401) why = "access token ของกรมอุตุนิยมวิทยาไม่ถูกต้องหรือหมดอายุ";
+            else if (e.status === 429) why = "เรียกข้อมูลจากกรมอุตุนิยมวิทยาถี่เกินกำหนด";
+            else if (e.status) why = "เซิร์ฟเวอร์กรมอุตุฯ ตอบกลับด้วยข้อผิดพลาด (HTTP " + e.status + ")";
+            return "⚠️ " + why + " จึงใช้ข้อมูลจาก " + om + " ทั้งหมด<br>";
         }
 
         function getAir(loc) {
@@ -4465,7 +4676,7 @@
             const cells = idx.map((i, k) => {
                 const hh = String(h.time[i]).slice(11, 16);
                 const isDay = val("is_day", i) !== 0;
-                const [icon, text] = weatherText(val("weather_code", i), isDay);
+                const [icon, text] = condText(val("weather_code", i), h._cond ? h._cond[i] : null, isDay);
                 const temp = val("temperature_2m", i);
                 const p = val("precipitation_probability", i);
                 const info = {
@@ -4492,7 +4703,8 @@
 
             return `
                 <div class="hr-wrap">
-                    <div class="hr-head">🕒 รายชั่วโมง <small>แตะชั่วโมงเพื่อดูรายละเอียด · 💧 = โอกาสฝนตก</small></div>
+                    <div class="hr-head">🕒 รายชั่วโมง <small>แตะชั่วโมงเพื่อดูรายละเอียด ·
+                        ${idx.some(i => h._src && h._src[i] === "tmd") ? "🇹🇭 กรมอุตุนิยมวิทยา" : "🌐 Open-Meteo"}</small></div>
                     <div class="hr-scroller">
                         <button type="button" class="hr-nav prev" aria-label="ชั่วโมงก่อนหน้า">‹</button>
                         <div class="hr-strip">
@@ -4542,7 +4754,7 @@
             box.querySelector(".hr-nav.next").disabled = strip.scrollLeft >= max;
         }
 
-        // พยากรณ์ 14 วัน แบบ Accordion (เปิดได้ทีละวัน)
+        // พยากรณ์ 10 วัน แบบ Accordion (เปิดได้ทีละวัน)
         function forecastHTML(d, hourly, nowKey) {
             const mins = d.temperature_2m_min.filter(v => v != null);
             const maxs = d.temperature_2m_max.filter(v => v != null);
@@ -4551,7 +4763,7 @@
             const span = Math.max(hi - lo, 1);
 
             return '<div class="acc">' + d.time.map((date, i) => {
-                const [icon, text] = weatherText(d.weather_code[i]);
+                const [icon, text] = condText(d.weather_code[i], d._cond ? d._cond[i] : null);
                 const tMax = d.temperature_2m_max[i];
                 const tMin = d.temperature_2m_min[i];
                 const width = Math.max(((tMax - tMin) / span) * 100, 6);
@@ -4562,7 +4774,7 @@
                     : "-";
 
                 const sep = i === 7
-                    ? '<div class="acc-sep">⚠️ วันที่ 8–14 เป็นแนวโน้มคร่าว ๆ ความแม่นยำจะลดลงเรื่อย ๆ</div>'
+                    ? '<div class="acc-sep">⚠️ วันที่ 8–10 เป็นแนวโน้มคร่าว ๆ ความแม่นยำจะลดลง</div>'
                     : "";
 
                 return sep + `
@@ -4934,21 +5146,28 @@
         const menus = [
             {
                 id: "weather", icon: "🌤️", label: "สภาพอากาศ", live: true,
-                desc: "สภาพอากาศตอนนี้และพยากรณ์ 14 วัน",
+                desc: "สภาพอากาศตอนนี้และพยากรณ์ 10 วัน",
                 async render() {
                     const loc = await state.locPromise;
-                    const w = await getWeather(loc);
+                    const [om, tm] = await Promise.allSettled([getWeather(loc), getTMD(loc)]);
+                    if (om.status !== "fulfilled") throw om.reason;
+                    const w = mergeTMD(om.value, tm.status === "fulfilled" ? tm.value : null,
+                        tm.status === "rejected" ? tm.reason : null);
                     const c = w.current;
                     const d = w.daily;
                     const isDay = c.is_day !== 0;
-                    const [icon, text] = weatherText(c.weather_code, isDay);
-                    const sky = skyType(c.weather_code);
+                    const [icon, text] = condText(c.weather_code, c._cond, isDay);
+                    const sky = skyType(c._cond ? tmdToWmo(c._cond) : c.weather_code);
+                    const srcTag = c._src === "tmd"
+                        ? `<span class="src-tag real">🇹🇭 กรมอุตุนิยมวิทยา</span>`
+                        : `<span class="src-tag model">🌐 Open-Meteo</span>`;
 
                     return `
                         <div class="hero sky sky-${sky}${isDay ? "" : " night"}">
                             <div class="sky-fx"></div>
                             <div class="h-icon float">${icon}</div>
                             <div>
+                                ${srcTag}
                                 <div class="h-temp">${countNum(Math.round(c.temperature_2m))}°C</div>
                                 <div class="h-text">${text}</div>
                                 <div class="h-sub">รู้สึกเหมือน ${Math.round(c.apparent_temperature)}°C · อัปเดต ${formatTime(c.time)}</div>
@@ -4960,9 +5179,9 @@
                             ${windCard(c.wind_speed_10m, c.wind_direction_10m)}
                             ${uvCard(d.uv_index_max[0])}
                         </div>
-                        <div class="section-title">พยากรณ์ 14 วัน <small style="font-weight:300;opacity:.75">· แตะวันเพื่อดูรายละเอียด</small></div>
+                        <div class="section-title">พยากรณ์ 10 วัน <small style="font-weight:300;opacity:.75">· แตะวันเพื่อดูรายละเอียด</small></div>
                         ${forecastHTML(d, w.hourly, String(c.time || "").slice(0, 13))}
-                        <p class="note">${liveNote(w)}${SOURCE_NOTE}${approxNote(loc)}</p>
+                        <p class="note">${weatherSourceNote(w)}${liveNote(w)}${approxNote(loc)}</p>
                     `;
                 }
             },
