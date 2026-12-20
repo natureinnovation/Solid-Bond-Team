@@ -2300,6 +2300,79 @@
             }
         }
 
+        /* กราฟฝุ่นย้อนหลัง 24 ชั่วโมง */
+        .pm-history {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(200, 230, 201, 0.1);
+            border-radius: 18px;
+            padding: 14px 16px 10px;
+            margin-bottom: 16px;
+        }
+
+        .pm-h-title {
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .pm-h-title small {
+            font-weight: 300;
+            font-size: 0.8rem;
+            color: #a5d6a7;
+            margin-left: 6px;
+        }
+
+        .pm-h-chart {
+            display: block;
+            width: 100%;
+            height: 110px;
+        }
+
+        .pm-h-chart rect {
+            transform-box: fill-box;
+            transform-origin: bottom;
+            animation: barUp 0.7s cubic-bezier(0.3, 1.2, 0.5, 1) both;
+        }
+
+        @keyframes barUp {
+            from { transform: scaleY(0); }
+        }
+
+        .pm-h-std {
+            stroke: rgba(255, 255, 255, 0.7);
+            stroke-width: 1;
+            stroke-dasharray: 4 3;
+            vector-effect: non-scaling-stroke;
+        }
+
+        .pm-h-axis {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            font-weight: 300;
+            color: #a5d6a7;
+            margin-top: 6px;
+        }
+
+        html.light .pm-history {
+            background: rgba(255, 255, 255, 0.85);
+            border-color: rgba(46, 125, 50, 0.12);
+        }
+
+        html.light .pm-h-title small,
+        html.light .pm-h-axis {
+            color: #4e6e52;
+        }
+
+        html.light .pm-h-std {
+            stroke: rgba(27, 58, 36, 0.6);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .pm-h-chart rect {
+                animation: none !important;
+            }
+        }
+
         /* ป้ายบอกแหล่งข้อมูลค่าฝุ่น */
         .src-tag {
             display: inline-block;
@@ -3926,6 +3999,62 @@
         }
 
         // ----- ค่าฝุ่นจากสถานีตรวจวัดจริงของ Air4Thai (กรมควบคุมมลพิษ) -----
+        // ----- ค่าฝุ่นรายตำบลจาก GISTDA "เช็คฝุ่น" (ดาวเทียม + สถานีภาคพื้นดิน อัปเดตทุกชั่วโมง) -----
+        async function getGistda(loc) {
+            const url = "https://pm25.gistda.or.th/rest/getPm25byLocation?lat=" + loc.lat.toFixed(4) +
+                "&lng=" + loc.lon.toFixed(4);
+            const raw = await cached(url, () => fetchJSON(url));
+            const d = raw && raw.data;
+            const pm25 = d ? parseFloat(d.pm25) : NaN;
+            if (!d || (raw.status != null && Number(raw.status) !== 200) || !isFinite(pm25) || pm25 < 0) {
+                throw new Error("gistda");
+            }
+            const L = d.loc || {};
+            const place = [L.tb_tn && "ต." + L.tb_tn, L.ap_tn && "อ." + L.ap_tn, L.pv_tn && "จ." + L.pv_tn]
+                .filter(Boolean).join(" ");
+            const avg = parseFloat(d.pm25Avg24hrs);
+            const history = (Array.isArray(d.graphHistory24hrs) ? d.graphHistory24hrs : [])
+                .map(p => ({ v: parseFloat(p[0]), t: String(p[1] || "").slice(11, 16) }))  // เวลาเป็นเวลาไทยอยู่แล้ว
+                .filter(p => isFinite(p.v) && p.v >= 0);
+            return {
+                raw,
+                pm25,
+                avg24: isFinite(avg) ? avg : null,
+                place,
+                history,
+                dateThai: d.datetimeThai && d.datetimeThai.dateThai,
+                timeThai: d.datetimeThai && d.datetimeThai.timeThai
+            };
+        }
+
+        // กราฟแท่ง 24 ชั่วโมง สีตามระดับฝุ่น + เส้นมาตรฐาน 37.5
+        function pmHistoryHTML(history) {
+            const STD = 37.5;
+            const max = Math.max(STD * 1.25, ...history.map(h => h.v));
+            const n = history.length;
+            const W = 300, H = 90, gap = 2;
+            const bw = (W - gap * (n - 1)) / n;
+            const bars = history.map((h, i) => {
+                const bh = Math.max((h.v / max) * H, 2);
+                const lv = pmLevel(h.v);
+                return `<rect x="${(i * (bw + gap)).toFixed(1)}" y="${(H - bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}"
+                    rx="2" fill="${lv.color}" style="animation-delay:${(i * 0.025).toFixed(3)}s"><title>${h.t} น. · ${fmtNum(h.v)} มคก./ลบ.ม.</title></rect>`;
+            }).join("");
+            const stdY = (H - (STD / max) * H).toFixed(1);
+            const first = history[0], last = history[n - 1];
+            const peak = history.reduce((m, h) => (h.v > m.v ? h : m), history[0]);
+            return `
+                <div class="pm-history">
+                    <div class="pm-h-title">📈 ย้อนหลัง 24 ชั่วโมง <small>สูงสุด ${fmtNum(peak.v)} เมื่อ ${peak.t} น.</small></div>
+                    <svg viewBox="0 0 ${W} ${H + 2}" preserveAspectRatio="none" class="pm-h-chart" role="img"
+                        aria-label="ค่าฝุ่นย้อนหลัง 24 ชั่วโมง">
+                        ${bars}
+                        <line x1="0" x2="${W}" y1="${stdY}" y2="${stdY}" class="pm-h-std"/>
+                    </svg>
+                    <div class="pm-h-axis"><span>${first.t} น.</span><span class="pm-h-legend">- - มาตรฐาน 37.5</span><span>${last.t} น.</span></div>
+                </div>`;
+        }
+
         const AIR4THAI_URL = "https://air4thai.pcd.go.th/services/getNewAQI_JSON.php";
         const STATION_MAX_KM = 50;     // ไกลกว่านี้ถือว่าไม่ใช่ค่าของพื้นที่นี้
         const STATION_MAX_AGE_H = 6;   // ค่าที่เก่ากว่านี้ไม่ใช้
@@ -4349,7 +4478,8 @@
             } else if (menuId === "air") {
                 html = skHero() +
                     `<div class="sk-stack" style="padding:34px 4px 0;margin-bottom:18px">${sk("100%", "12px", "border-radius:12px")}${sk("100%", "10px")}</div>` +
-                    skStats(4);
+                    `<div class="sk-stack" style="margin-bottom:16px">${sk("100%", "150px", "border-radius:18px")}</div>` +
+                    skStats(5);
             } else {
                 html = skStats(menuId === "info" ? 6 : 3);
             }
@@ -4451,70 +4581,91 @@
             },
             {
                 id: "air", icon: "😷", label: "คุณภาพอากาศ", live: true,
-                desc: "ค่าฝุ่น PM2.5 และ PM10 ตอนนี้",
+                desc: "ค่าฝุ่น PM2.5 ของพื้นที่ตอนนี้ และย้อนหลัง 24 ชั่วโมง",
                 async render() {
                     const loc = await state.locPromise;
 
-                    // ใช้ค่าจากสถานีวัดจริงก่อน ถ้าไม่มีสถานีใกล้ ๆ ค่อยใช้ค่าประมาณจากแบบจำลอง
-                    const [a4t, om] = await Promise.allSettled([getAir4Thai(), getAir(loc)]);
+                    // ลำดับแหล่งข้อมูล: GISTDA (รายตำบล) → สถานี Air4Thai ใกล้สุด → แบบจำลอง Open-Meteo
+                    const [gs, a4t, om] = await Promise.allSettled([getGistda(loc), getAir4Thai(), getAir(loc)]);
+                    const g = gs.status === "fulfilled" ? gs.value : null;
                     const st = a4t.status === "fulfilled" ? nearestStation(a4t.value, loc) : null;
                     const a = om.status === "fulfilled" ? om.value : null;
-                    if (!st && !a) throw new Error("air");
 
-                    const pm25 = st ? st.pm25 : a.current.pm2_5;
-                    const pm10 = st && st.pm10 != null ? st.pm10 : a && a.current.pm10;
-
-                    if (pm25 == null || !isFinite(pm25)) {
-                        return `<div class="risk-empty">ยังไม่มีข้อมูลค่าฝุ่นของพื้นที่นี้ในตอนนี้ ลองใหม่อีกครั้งภายหลัง</div>
-                            <p class="note">${SOURCE_NOTE}</p>`;
+                    let src, pm25, timeText, fetched;
+                    if (g) {
+                        src = "gistda";
+                        pm25 = g.pm25;
+                        timeText = (g.dateThai ? g.dateThai.replace(/^วัน\S+ที่\s*/, "") + " · " : "") + (g.timeThai || "");
+                        fetched = g.raw;
+                    } else if (st) {
+                        src = "station";
+                        pm25 = st.pm25;
+                        timeText = new Date(st.measured).toLocaleString("th-TH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + " น.";
+                        fetched = a4t.value;
+                    } else if (a && isFinite(a.current.pm2_5)) {
+                        src = "model";
+                        pm25 = a.current.pm2_5;
+                        timeText = formatTime(a.current.time);
+                        fetched = a;
+                    } else {
+                        throw new Error("air");
                     }
+
+                    const pm10 = st && st.pm10 != null ? st.pm10 : a && a.current.pm10;
                     const lv = pmLevel(pm25);
                     const face = ["😄", "🙂", "😐", "😷", "🤢"][pmIndex(pm25)];
 
-                    const measuredText = st
-                        ? new Date(st.measured).toLocaleString("th-TH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + " น."
-                        : formatTime(a.current.time);
-
-                    const sourceTag = st
-                        ? `<span class="src-tag real">📡 วัดจริงจากสถานี</span>`
-                        : `<span class="src-tag model">🛰️ ค่าประมาณจากแบบจำลอง</span>`;
+                    const tags = {
+                        gistda: `<span class="src-tag real">🛰️ GISTDA เช็คฝุ่น · ค่ารายตำบล</span>`,
+                        station: `<span class="src-tag real">📡 วัดจริงจากสถานี Air4Thai</span>`,
+                        model: `<span class="src-tag model">🌐 ค่าประมาณจากแบบจำลอง</span>`
+                    };
 
                     const stats = [];
-                    if (st) {
+                    if (src === "gistda") {
+                        if (g.place) stats.push(["📍", "พื้นที่ที่วัด", g.place]);
+                        if (g.avg24 != null) stats.push(["📊", "ค่าเฉลี่ย 24 ชั่วโมง", fmtNum(g.avg24) + " มคก./ลบ.ม. · " + pmLevel(g.avg24).text]);
+                        stats.push(["📡", "สถานี Air4Thai ใกล้สุด", st
+                            ? st.name + " · " + fmtNum(st.pm25) + " มคก./ลบ.ม. (ห่าง " + st.km.toFixed(1) + " กม.)"
+                            : "ไม่มีสถานีในระยะ " + STATION_MAX_KM + " กม."]);
+                    } else if (src === "station") {
                         stats.push(["📍", "สถานีตรวจวัด", st.name + (st.area ? " · " + st.area : "")]);
                         stats.push(["📏", "ระยะห่างจากพื้นที่", st.km < 1 ? "น้อยกว่า 1 กม." : st.km.toFixed(1) + " กม."]);
                     }
                     stats.push(["🌫️", "PM10", pm10 != null && isFinite(pm10) ? Math.round(pm10) + " มคก./ลบ.ม." : "-"]);
                     stats.push(["💡", "คำแนะนำ", lv.tip]);
-                    stats.push(["🕒", st ? "เวลาที่วัด" : "อัปเดต", measuredText]);
+                    stats.push(["🕒", "ข้อมูลเวลา", timeText]);
 
                     let why = "";
-                    if (!st) {
-                        why = a4t.status === "fulfilled"
-                            ? "⚠️ ไม่มีสถานีตรวจวัดของ Air4Thai ในระยะ " + STATION_MAX_KM + " กม. ที่มีค่าล่าสุด จึงใช้ค่าประมาณจากแบบจำลองแทน ค่าอาจต่างจากที่วัดได้จริง<br>"
-                            : "⚠️ ดึงข้อมูลสถานีตรวจวัดจาก Air4Thai ไม่ได้ในตอนนี้ จึงใช้ค่าประมาณจากแบบจำลองแทน ค่าอาจต่างจากที่วัดได้จริง<br>";
+                    if (src !== "gistda") {
+                        why = "⚠️ ดึงค่ารายตำบลจาก GISTDA ไม่ได้ในตอนนี้ ";
+                        why += src === "station"
+                            ? "จึงใช้ค่าจากสถานีตรวจวัดที่ใกล้ที่สุดแทน<br>"
+                            : "และไม่มีสถานีตรวจวัดใกล้ ๆ จึงใช้ค่าประมาณจากแบบจำลองแทน ค่าอาจต่างจากความจริง<br>";
                     }
 
-                    const source = st
-                        ? 'ข้อมูลจากสถานีตรวจวัดของ <a href="https://air4thai.pcd.go.th/" target="_blank" rel="noopener">Air4Thai</a> กรมควบคุมมลพิษ'
-                        : SOURCE_NOTE + ' · ดูค่าจากสถานีตรวจวัดจริงได้ที่ <a href="https://air4thai.pcd.go.th/" target="_blank" rel="noopener">Air4Thai</a>';
-
-                    const fetched = st ? a4t.value : a;
+                    const sources = {
+                        gistda: 'ข้อมูลจาก <a href="https://pm25.gistda.or.th/" target="_blank" rel="noopener">GISTDA เช็คฝุ่น</a> (ดาวเทียมร่วมกับสถานีภาคพื้นดิน)' +
+                            ' · สถานีตรวจวัดจาก <a href="https://air4thai.pcd.go.th/" target="_blank" rel="noopener">Air4Thai</a>',
+                        station: 'ข้อมูลจากสถานีตรวจวัดของ <a href="https://air4thai.pcd.go.th/" target="_blank" rel="noopener">Air4Thai</a> กรมควบคุมมลพิษ',
+                        model: SOURCE_NOTE
+                    };
 
                     return `
                         <div class="hero sky">
                             ${dustHTML(pm25)}
                             <div class="h-icon float">${face}</div>
                             <div>
-                                ${sourceTag}
+                                ${tags[src]}
                                 <div class="h-sub">PM2.5 (ไมโครกรัม/ลบ.ม.)</div>
                                 <div class="h-temp">${countNum(Math.round(pm25))}</div>
                                 <span class="aqi-badge" style="background:${lv.color}">${lv.text}</span>
                             </div>
                         </div>
                         ${pmScaleHTML(pm25)}
+                        ${g && g.history.length ? pmHistoryHTML(g.history) : ""}
                         ${statsHTML(stats)}
-                        <p class="note">${why}${liveNote(fetched)}${source}${approxNote(loc)}</p>
+                        <p class="note">${why}${liveNote(fetched)}${sources[src]}${approxNote(loc)}</p>
                     `;
                 }
             },
